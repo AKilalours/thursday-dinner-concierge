@@ -44,10 +44,11 @@ One small, tested improvement at a time. Top of "Ideas" goes next.
 - "dinner for my team of 8 with Acme" drops Acme, since any "team" makes it a team dinner with no client; decide whether a named client should win.
 - "my team of 8 plus me" and "a team of 6 and 2 clients" are untested; check an added person is counted on top of "team of N".
 - "dinner for 4 on Friday at 7 for Acme's CFO" drops Acme; a possessive client after "for" is never read as the client.
-- "$100 max each" sets no cap (neither a total nor per head); "max each" should read like "$100 each".
+- "$100 max for the table" and "max $100 for everyone" are untested; check a ceiling word plus "for the table" still reads as a total.
 
 ## Shipped
 
+- 2026-11-29: "dinner for 6 on Friday, $100 max each" booked with no spend cap (and "$100 max per head", "$90 tops each", "80 max per person" did the same); a ceiling word before the per-head word is now a per-head cap, while "$600 max" stays a total and "for 10 max each" is not money (R59); real-user sentences 115 → 117.
 - 2026-11-29: "dinner for 4 friday, $400 max" booked Lantern Row at about $528 all-in and paid the deposit (and "no more than $400", "up to $300", "$600 tops", "under $400" did the same); a ceiling word with a "$" figure is now a total divided by the headcount ($100 a head here, Rue Margaux), while "max $90 per head" stays per head and "for up to 8" is not money (R58); real-user sentences 113 → 115.
 - 2026-11-29: "dinner for my team of 8 on Friday" asked "How many guests?" (and "crew of 6", "table of 5" did the same); "team/crew/table of N" is now the headcount like "group of N", in digits or words, while "team of 6-8" is still asked as a range (R57); real-user sentences 111 → 113.
 - 2026-11-28: "dinner for 6 on Friday, $500 split 6 ways" booked Lantern Row at about $791 all-in and paid the deposit (and "$400 to share", "$600 split evenly", "$300 split between us" did the same); these are now a total divided by the headcount ($83 a head here, Rue Margaux), while "we'll split the bill" with no money sets no cap (R56); real-user sentences 109 → 111.

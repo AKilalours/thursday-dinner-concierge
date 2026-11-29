@@ -1,4 +1,4 @@
-// Bugs found by using the app the way a real booker would (R12-R15, R18, R19, R29, R30, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R52, R53, R54, R55, R56, R57, R58). Each has a test that fails on the old path.
+// Bugs found by using the app the way a real booker would (R12-R15, R18, R19, R29, R30, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R52, R53, R54, R55, R56, R57, R58, R59). Each has a test that fails on the old path.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildVenues, COMPANY, user } from "../data/seed.ts";
@@ -326,6 +326,18 @@ describe("found by testing as real users", () => {
     assert.equal(totalBudgetCents("under $100 a head"), null, "a per-head figure is not a total");
     assert.equal(cap("dinner for up to 8 on friday"), null, "a headcount is not money");
     const r = await run("dinner for 4 friday, $400 max", "2026-11-11");
+    assert.equal(r.outcome, "booked");
+    assert.match(r.messagesToBooker.join("\n"), /within your \$100/);
+  });
+  it("R59: \"$100 max each\" and \"$100 max per head\" are a per-head cap", async () => {
+    const cap = (s: string) => parseRules(s, "2026-11-11").maxPerHeadCents;
+    assert.equal(cap("dinner for 6 on Friday, $100 max each"), 10000, "was null, so no cap at all");
+    assert.equal(cap("dinner for 6 friday, $100 max per head"), 10000);
+    assert.equal(cap("dinner for 6 friday, $90 tops each"), 9000);
+    assert.equal(cap("dinner for 6 friday, 80 max per person"), 8000);
+    assert.equal(cap("dinner for 6 friday, $600 max"), 10000, "a total is still divided by the headcount");
+    assert.equal(cap("drinks for 10 max each friday"), null, "a headcount is not money");
+    const r = await run("dinner for 6 on Friday, $100 max each", "2026-11-11");
     assert.equal(r.outcome, "booked");
     assert.match(r.messagesToBooker.join("\n"), /within your \$100/);
   });

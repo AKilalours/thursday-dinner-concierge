@@ -215,6 +215,10 @@ export function parseRules(raw: string, today: string): BookingRequest {
     ?? t.match(/\b(\d{2,4})\s*(?:(?:\/|a|per)\s*(?:head|person|guest)|pp)\b/)
     // Regression R45: "budget $80 each" booked $132 a head. "each" needs a "$" or "budget", so "for 10 each" is not a cap.
     ?? t.match(/(?:\$|\bbudget\s*(?:of|is|:)?\s*\$?)(\d{2,4})\s*each\b/)
+    // Regression R59: "$100 max each" and "$100 max per head" set no cap; a ceiling word before the per-head word is still
+    // per head. A bare figure needs a per-head word and no "for" ("for 10 max each" is a headcount).
+    ?? t.match(/\$(\d{2,4})\s*(?:max(?:imum)?|tops|at most)\s*(?:(?:\/|a|per)\s*(?:head|person|guest)|pp|each)\b/)
+    ?? t.match(/(?<!\bfor )\b(\d{2,4})\s*(?:max(?:imum)?|tops|at most)\s*(?:(?:\/|a|per)\s*(?:head|person|guest)|pp)\b/)
     // Regression R46: "80 bucks a head" and "$80 a pop" booked with no cap. Slang needs "bucks"/"dollars" or a "$".
     ?? t.match(/\b(\d{2,4})\s*(?:bucks|dollars)\s*(?:(?:\/|a|per)\s*(?:head|person|guest|pop)|pp|each)\b/)
     ?? t.match(/\$(\d{2,4})\s*a\s+pop\b/);
