@@ -1,4 +1,4 @@
-// Bugs found by using the app the way a real booker would (R12-R15, R18, R19, R29, R30, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R52, R53, R54, R55, R56). Each has a test that fails on the old path.
+// Bugs found by using the app the way a real booker would (R12-R15, R18, R19, R29, R30, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R52, R53, R54, R55, R56, R57). Each has a test that fails on the old path.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildVenues, COMPANY, user } from "../data/seed.ts";
@@ -304,6 +304,17 @@ describe("found by testing as real users", () => {
     const r = await run("dinner for 6 on Friday, $500 split 6 ways", "2026-11-11");
     assert.equal(r.outcome, "booked");
     assert.match(r.messagesToBooker.join("\n"), /within your \$83/);
+  });
+  it("R57: \"team of 8\", \"crew of 6\" and \"table of 5\" are the headcount", async () => {
+    const size = (s: string) => parseRules(s, "2026-11-11").partySize;
+    assert.equal(size("dinner for my team of 8 on Friday"), 8, "was asked how many");
+    assert.equal(size("team dinner friday, team of eight"), 8);
+    assert.equal(size("drinks for my crew of 6 on Dec 3"), 6);
+    assert.equal(size("lunch on Dec 3, table of 5"), 5);
+    assert.equal(parseRules("dinner friday for my team of 6-8", "2026-11-11").partySizeStated, false, "a range is still asked");
+    const r = await run("dinner for my team of 8 on Friday", "2026-11-11");
+    assert.equal(r.outcome, "booked");
+    assert.match(r.messagesToBooker.join("\n"), /8 guests/);
   });
   it("R18: short weekdays, \"tmrw\" and \"Thursday the 19th\" resolve to the day the person meant", () => {
     const d = (text: string) => resolveDate(text, "2026-11-11");

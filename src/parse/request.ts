@@ -31,7 +31,8 @@ export function partySizeFrom(text: string): number | null {
   if (headcountRange(t)) return null;
   // Regression R4: a bare "<number> at" also matched dates ("Nov 18 at 7:30pm" became 18 guests), so a
   // headcount needs "for N", "party of N" or "N people/guests"; anything else is asked, not guessed.
-  const forN = t.match(/\b(?:for|party of|group of|table for)\s+(\d{1,3})\b(?!\s*(?:am|pm|:\d))/);
+  // Regression R57: "dinner for my team of 8" asked how many; "team/crew/table of N" names the whole party, like "group of N".
+  const forN = t.match(/\b(?:for|party of|group of|table for|team of|crew of|table of)\s+(\d{1,3})\b(?!\s*(?:am|pm|:\d))/);
   if (forN) return Number(forN[1]);
   // Regression R19: "for me and 3 clients" asked how many guests, and "myself and 5 people" booked 5; the booker counts too.
   const me = t.match(/\b(?:me|myself)\s*(?:and|\+|plus|&)\s*(\d{1,3}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b(?!\s*(?:am|pm|:\d))/);
@@ -40,14 +41,14 @@ export function partySizeFrom(text: string): number | null {
   if (names) return names;
   const n = t.match(/\b(\d{1,3})\s*(?:people|guests|pax|of us|ppl|attendees|folks|covers)\b/);
   if (n) return Number(n[1]);
-  const w = t.match(/\b(?:for|party of|group of|table for|a)\s+(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|eighteen|twenty|thirty|dozen)\b/)
+  const w = t.match(/\b(?:for|party of|group of|table for|team of|crew of|table of|a)\s+(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|eighteen|twenty|thirty|dozen)\b/)
     ?? t.match(/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|eighteen|twenty|thirty)\s+(?:people|guests|of us)\b/);
   return w ? WORDS[w[1]] : null;
 }
 
 function headcountRange(t: string): boolean {
   const range = String.raw`(\d{1,3})\s*(?:-|–|to|or)\s*(\d{1,3})`;
-  const m = t.match(new RegExp(String.raw`\b(?:for|party of|group of|table for)\s+${range}\b(?!\s*(?:am|pm|:\d))`))
+  const m = t.match(new RegExp(String.raw`\b(?:for|party of|group of|table for|team of|crew of|table of)\s+${range}\b(?!\s*(?:am|pm|:\d))`))
     ?? t.match(new RegExp(String.raw`\b${range}\s*(?:people|guests|pax|of us|ppl|attendees|folks|covers)\b`));
   return !!m && Number(m[2]) > Number(m[1]);
 }

@@ -183,6 +183,8 @@ export const SCENARIOS: Scenario[] = [
   { id: "reg39", group: "regression", text: "LUNCH W/ ACME FOR 6 ON FRIDAY", expect: { outcome: "booked", partySize: 6, clientName: "Acme" } },
   // R56 (found testing as a real user): "$500 split 6 ways" was not read as a total, so a pricier venue was booked.
   { id: "reg40", group: "regression", text: "dinner for 12 with Acme next Thursday, private, $480 split 12 ways", expect: { outcome: "needs_clarification" } },
+  // R57 (found testing as a real user): "for my team of 8" was not read as a headcount, so the booker was asked how many.
+  { id: "reg41", group: "regression", text: "dinner for my team of 8 on Dec 3", expect: { outcome: "booked", partySize: 8, date: "2026-12-03" } },
   // Catering: food delivered to the office, from caterers, under the catering limit.
   { id: "cat01", group: "phrasing", text: "catered lunch for 30 at the office this Thursday", expect: { outcome: "booked", partySize: 30, date: THU, category: "catering" } },
   { id: "cat02", group: "venue_behavior", text: "boxed lunches for 40 delivered to the office on Thursday", order: ["decline"], expect: { outcome: "booked", partySize: 40, category: "catering" } },
