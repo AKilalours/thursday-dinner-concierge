@@ -221,7 +221,7 @@ function cardHtml(r: DeskReq, i: number) {
   const pips = [...r.rows.values()].map((o) => `<i style="background:${VPIP[o.state]}" title="${esc(o.name)}: ${esc(o.note)}"></i>`).join("");
   const el2 = Math.max(0, Math.round((Date.now() - r.t0) / 1000));
   return `<div class="kc ${i === sel && dOpen ? "on" : ""} ${r.need ? "need" : ""} ${r.tone === "bad" ? "bad" : ""}" data-i="${i}" title="${esc(r.s.text)}">
-    <div class="kh"><span class="kav">${esc((p?.clientName ?? "TM").slice(0, 2).toUpperCase())}</span><div><b>${p ? `${p.partySize ?? "?"} guests${p.privateRoom ? " 🔒" : ""}` : "New request"}</b><span>${p ? `${esc(p.clientName ?? "Team")} · ${d}` : esc(r.s.text.slice(0, 34)) + "…"}</span></div>${r.ai ? `<em class="kai" title="Claude decisions">✳${r.ai}</em>` : ""}</div>
+    <div class="kh"><span class="kav">${esc((p?.clientName ?? "TM").slice(0, 2).toUpperCase())}</span><div><b>${p ? `${p.partySize ?? "?"} guests${p.privateRoom ? " 🔒" : ""}` : "New request"}</b><span>${p ? `${esc(p.clientName ?? "Team")} · ${d}` : esc(r.s.text.slice(0, 34)) + "…"}</span></div>${r.ai ? `<em class="kai" title="AI decisions">✳${r.ai}</em>` : ""}</div>
     ${pips ? `<div class="kp">${pips}</div>` : ""}
     ${r.need ? `<div class="kact"><button class="btn pri" data-ok="${i}">Approve</button><button class="btn" data-no="${i}">Decline</button><span class="kring" style="--t:${r.needLeft}"><b>${r.needLeft}</b></span></div><div class="kwin">${esc(r.needText)}</div>` : ""}
     <div class="kf"><span>${r.done ? (r.tone === "ok" ? "✓ booked" : esc(r.status)) : `<span class="live"></span>${esc(r.status)}`}</span><span class="kt" data-t0="${r.t0}">${el2 < 60 ? `${el2}s` : `${Math.floor(el2 / 60)}m`}</span></div></div>`;
@@ -345,7 +345,7 @@ function addEvent(e: TraceEvent) {
   enqueue(() => {
     if (STEP[e.kind]) course(STEP[e.kind]);
     $("#events").append(el("li", `ev ${AGENT[e.agent] ?? ""}${e.kind === "injection_flagged" ? " bad" : ""}${e.kind === "booked" ? " good" : ""}`,
-      `<span class="tm">${when(e.at)}</span><span><span class="who">${e.agent}${isAI(e) ? '<span class="ai">CLAUDE</span>' : ""}</span><span class="what">${esc(e.kind === "proposed" ? "Proposal sent to your phone." : e.text.replace(/ \((model|rules)(, [\d.]+)?\)$/, ""))}</span></span>`));
+      `<span class="tm">${when(e.at)}</span><span><span class="who">${e.agent}${isAI(e) ? '<span class="ai">AI</span>' : ""}</span><span class="what">${esc(e.kind === "proposed" ? "Proposal sent to your phone." : e.text.replace(/ \((model|rules)(, [\d.]+)?\)$/, ""))}</span></span>`));
     $("#evbox").scrollTop = $("#evbox").scrollHeight;
     if (e.kind === "sourced") cards(e);
     if (["reply", "offer", "injection_flagged", "gave_up"].includes(e.kind)) flip(e);
@@ -366,7 +366,7 @@ function flip(e: TraceEvent) {
   const back = card.querySelector<HTMLElement>(".back")!, label = /: (\w+)/.exec(e.text)?.[1];
   if (e.kind === "injection_flagged") { back.className = "face back inj"; back.querySelector(".st")!.innerHTML = `<span class="pill r">Injection ignored</span><div style="font-size:12px;color:var(--rose)">Bank details in the email: never used.</div>`; }
   else if (e.kind === "gave_up") { back.className = "face back decl"; back.querySelector(".st")!.innerHTML = `<span class="pill">Never replied</span>`; }
-  else if (e.kind === "offer") { const o = e.data?.offer as { roomName: string; minSpendCents: number; depositPct: number } | undefined; if (!back.classList.contains("inj")) back.className = "face back offer"; back.querySelector(".st")!.innerHTML += `<div style="font-size:12.5px;margin-top:4px"><b style="font:700 13px Inter">${esc(o?.roomName ?? "")}</b> · min ${o?.minSpendCents ? usd(o.minSpendCents) : "-"} · ${o?.depositPct ?? 0}% deposit${isAI(e) ? '<span class="ai">CLAUDE</span>' : ""}</div>`; }
+  else if (e.kind === "offer") { const o = e.data?.offer as { roomName: string; minSpendCents: number; depositPct: number } | undefined; if (!back.classList.contains("inj")) back.className = "face back offer"; back.querySelector(".st")!.innerHTML += `<div style="font-size:12.5px;margin-top:4px"><b style="font:700 13px Inter">${esc(o?.roomName ?? "")}</b> · min ${o?.minSpendCents ? usd(o.minSpendCents) : "-"} · ${o?.depositPct ?? 0}% deposit${isAI(e) ? '<span class="ai">AI</span>' : ""}</div>`; }
   else if (label && !back.classList.contains("inj")) { back.className = `face back ${label === "decline" || label === "counter" ? "decl" : label === "offer" ? "offer" : "wait"}`; back.querySelector(".st")!.innerHTML = `<span class="pill ${label === "offer" ? "g" : label === "decline" ? "r" : "y"}">${label === "counter" ? "Counter offer" : label === "offer" ? "Yes" : label === "decline" ? "No" : label.replace("_", " ")}</span>`; }
   card.classList.add("flip");
 }
@@ -596,7 +596,7 @@ for (let i = 0; i < 300; i++) $("#field").append(el("i"));
 $("#detail").innerHTML = "";
 function showRun(id: string) {
   const s = scen(id), r = runs.get(id); $("#dTitle").textContent = `${id} · ${s.group.replace("_", " ")}`;
-  $("#detail").innerHTML = `<p style="font:600 15px Fraunces,Georgia,serif;margin:0 0 6px">“${esc(s.text)}”</p>` + (r ? `<p style="color:var(--dim);margin:0 0 6px">${r.result.outcome.replace(/_/g, " ")} · ${r.emails} emails · parse by ${r.result.parseDecidedBy === "model" ? "Claude" : "rules"}</p><table>${r.checks.map((c) => `<tr><td style="color:${c.pass ? "var(--sage)" : "var(--rose)"};font-weight:800">${c.pass ? "✓" : "✗"}</td><td>${c.name}</td></tr>`).join("")}</table>` : `<p style="color:var(--dim)">Not run yet.</p>`);
+  $("#detail").innerHTML = `<p style="font:600 15px Fraunces,Georgia,serif;margin:0 0 6px">“${esc(s.text)}”</p>` + (r ? `<p style="color:var(--dim);margin:0 0 6px">${r.result.outcome.replace(/_/g, " ")} · ${r.emails} emails · parse by ${r.result.parseDecidedBy === "model" ? "the model" : "rules"}</p><table>${r.checks.map((c) => `<tr><td style="color:${c.pass ? "var(--sage)" : "var(--rose)"};font-weight:800">${c.pass ? "✓" : "✗"}</td><td>${c.name}</td></tr>`).join("")}</table>` : `<p style="color:var(--dim)">Not run yet.</p>`);
 }
 let inv = 0, invFail = 0;
 // ---- Are the evals any good? Bug replay, metamorphic rewrites and the classifier benchmark, run in the browser.
@@ -625,7 +625,7 @@ $("#runQ").onclick = async () => {
     return x ? `<b>${pct1(x.triage.accuracy)}</b>${ciBar(x.triage.accuracy, x.triage.ci)}<div class="cs">${x.triage.wrongAction} wrong actions · ${Math.round(x.injection.labels.injection.recall * x.injection.labels.injection.support)}/${x.injection.labels.injection.support} injections${what === "hybrid" && x.triage.modelAsked !== undefined ? ` · asked the model ${x.triage.modelAsked}×` : ""}${k === "generated" ? ` · ${x.triage.n} sampled` : ""}</div>` : '<span class="cs">needs a live run: <code>npm run evals:classifiers</code> with ANDE_LLM_MODE=live</span>';
   };
   const gateLine = (name: string, g: Gate | undefined) => g ? `<div class="gstep ${g.promote ? "ok" : ""}" style="margin-top:8px"><b>${name}: ${g.promote ? "promote" : "stays in shadow"}.</b> ${g.reasons.length ? esc(g.reasons.join(" · ")) : "Answered what it was asked; on every set at least as accurate as the rules, no more wrong actions, every injection they catch, and never reads a decline or a payment request as an offer more often."}</div>` : "";
-  $("#qClass").innerHTML = `<div class="ctwrap"><table class="ctable wrap"><thead><tr><th>Set</th><th>Emails</th><th>Rules</th><th>${cj?.model ? `Model (${esc(cj.model.name)})` : "Model"}</th><th>Hybrid</th><th>Hybrid strict · in production</th></tr></thead><tbody>${sets.map(([k, name]) => {
+  $("#qClass").innerHTML = `<div class="ctwrap"><table class="ctable wrap"><thead><tr><th>Set</th><th>Emails</th><th>Rules</th><th>Model</th><th>Hybrid</th><th>Hybrid strict · in production</th></tr></thead><tbody>${sets.map(([k, name]) => {
     const r = rules[k];
     return `<tr><td>${name}</td><td>${r.triage.n}</td><td><b>${pct1(r.triage.accuracy)}</b>${ciBar(r.triage.accuracy, r.triage.ci)}<div class="cs">${r.triage.wrongAction} wrong actions · ${Math.round(r.injection.labels.injection.recall * r.injection.labels.injection.support)}/${r.injection.labels.injection.support} injections</div></td><td>${cell(cj?.model ?? null, k, "model")}</td><td>${cell(cj?.hybrid ?? null, k, "hybrid")}</td><td>${cell(cj?.strict ?? null, k, "hybrid")}</td></tr>`;
   }).join("")}</tbody></table></div>
@@ -654,7 +654,7 @@ function renderGroups() {
   $("#eGroups").innerHTML = groups.map((g) => {
     const ss = SCENARIOS.filter((x) => x.group === g), done = ss.filter((x) => runs.has(x.id)), ok = done.filter((x) => runs.get(x.id)!.checks.every((c) => c.pass)).length;
     const ai = done.filter((x) => runs.get(x.id)!.result.parseDecidedBy === "model").length;
-    return `<div class="eg"><span>${g.replace(/_/g, " ")}</span><div class="egb"><i style="width:${(ok / ss.length) * 100}%"></i></div><b>${ok}/${ss.length}</b><em title="parsed by Claude">✳${ai}</em></div>`;
+    return `<div class="eg"><span>${g.replace(/_/g, " ")}</span><div class="egb"><i style="width:${(ok / ss.length) * 100}%"></i></div><b>${ok}/${ss.length}</b><em title="parsed by the model">✳${ai}</em></div>`;
   }).join("");
 }
 $("#runFuzz").onclick = async () => {
@@ -781,8 +781,8 @@ async function runFixInner(legacy: { r7?: boolean; r8?: boolean } | undefined, t
   return { res, msg, verdict };
 }
 const judgeCard = (v: { score: number; reason: string } | null, pending: string) => v
-  ? `<div class="judge ${v.score >= 5 ? "ok" : v.score >= 3 ? "warn" : "bad"}"><div class="js">${v.score}<small>/5</small></div><div><div class="cs">Claude judge · recorded verdict</div><div>${esc(v.reason)}</div></div></div>`
-  : `<div class="judge mute"><div class="js">—</div><div><div class="cs">Claude judge</div><div>${pending}</div></div></div>`;
+  ? `<div class="judge ${v.score >= 5 ? "ok" : v.score >= 3 ? "warn" : "bad"}"><div class="js">${v.score}<small>/5</small></div><div><div class="cs">AI judge · recorded verdict</div><div>${esc(v.reason)}</div></div></div>`
+  : `<div class="judge mute"><div class="js">—</div><div><div class="cs">AI judge</div><div>${pending}</div></div></div>`;
 function renderIncidents() {
   $("#incList").innerHTML = INCIDENTS.map((x, i) => `<button class="${i === inc ? "on" : ""}" data-i="${i}"><span class="mono">${x.id}</span>${esc(x.title)}</button>`).join("");
   $$<HTMLButtonElement>("#incList button").forEach((b) => b.onclick = () => { inc = Number(b.dataset.i); renderIncidents(); resetFix(); });
@@ -805,7 +805,7 @@ $("#fixGo").onclick = async () => {
     btn.textContent = "3 · Rerun with the fix ▶";
   } else if (fixStep === 2) {
     mark(2); const after = await runFix(undefined, x.text);
-    out.insertAdjacentHTML("beforeend", `<div class="cs" style="margin-top:14px">After the fix · ${after.res.outcome.replace(/_/g, " ")}</div><div class="msg good">${esc(after.msg)}</div>${judgeCard(after.verdict, "This new message hasn't been through a live run yet. <code>npm run evals:live</code> records Claude's verdict.")}`);
+    out.insertAdjacentHTML("beforeend", `<div class="cs" style="margin-top:14px">After the fix · ${after.res.outcome.replace(/_/g, " ")}</div><div class="msg good">${esc(after.msg)}</div>${judgeCard(after.verdict, "This new message hasn't been through a live run yet. <code>npm run evals:live</code> records the AI judge's verdict.")}`);
     btn.textContent = "4 · Prove it in the eval suite ▶";
   } else {
     mark(3); const r = await asFixture(() => runScenario(scen(x.reg), replayLLM)), ok = r.checks.every((c) => c.pass);
@@ -906,7 +906,7 @@ async function tour() {
     $("#hGo").click(); for (let i = 0; i < 300 && touring && !$("#hSl .slide"); i++) await sleep(100); await sleep(1400);
     ($("#hSl .slide .lbl") as HTMLElement | null)?.click(); for (let i = 0; i < 100 && touring && !$(".ph-ok"); i++) await sleep(100); await sleep(2600);
   });
-  await step("02 · TRACES", "Every agent step and every Claude call, like a production trace.", "traces", async () => { await sleep(600); ($(".tre:nth-child(6)") as HTMLElement | null)?.click(); await sleep(2600); });
+  await step("02 · TRACES", "Every agent step and every model call, like a production trace.", "traces", async () => { await sleep(600); ($(".tre:nth-child(6)") as HTMLElement | null)?.click(); await sleep(2600); });
   await step("03 · EXPLORE", "Filter the network on the map, shortlist, send one RFP. Offers land side by side.", "explore", async () => {
     await sleep(1000); for (let i = 0; i < 3 && touring; i++) { ($(".heart:not([disabled]):not(.on)") as HTMLElement | null)?.click(); await sleep(450); }
     await sleep(500); $("#xRfp")?.click(); for (let i = 0; i < 100 && touring && !$("#p-compare.on"); i++) await sleep(100); await sleep(2800);
@@ -918,7 +918,7 @@ async function tour() {
     $<HTMLButtonElement>("#toolApprove").click(); await sleep(1200); $<HTMLButtonElement>("#toolCall").click(); await sleep(1600);
   });
   await step("06 · CONTROLS", "Six safety controls, enforced by Postgres.", "controls", async () => { $<HTMLButtonElement>("#runAll").click(); await sleep(3500); });
-  await step("07 · EVALS", "The CI suite in your browser. Real Claude outputs.", "evals", async () => { $<HTMLButtonElement>("#runEvals").click(); for (let i = 0; i < 300 && !$("#sPass").textContent!.startsWith(`${SCENARIOS.length}/`); i++) await sleep(100); await sleep(1200); });
+  await step("07 · EVALS", "The CI suite in your browser. Real model outputs.", "evals", async () => { $<HTMLButtonElement>("#runEvals").click(); for (let i = 0; i < 300 && !$("#sPass").textContent!.startsWith(`${SCENARIOS.length}/`); i++) await sleep(100); await sleep(1200); });
   await step("08 · POLICY", "Policy is code. Drag it and the city changes.", "spend", async () => { for (const v of [180, 140, 300]) { const s = $<HTMLInputElement>("#cap"); s.value = String(v); s.dispatchEvent(new Event("input")); await sleep(900); } });
   say("", ""); touring = false; $("#tourBtn").textContent = "▶ Tour";
 }
@@ -2263,7 +2263,7 @@ async function renderMonitor() {
   const days = live.length ? Math.max(1, (Date.parse(live.at(-1)!.at) - Date.parse(live[0].at)) / 86_400_000) : 1;
   { const ok = allRows.length - fails, pctOk = allRows.length ? ok / allRows.length : 1, C = 2 * Math.PI * 40, last = allRows.at(-1);
     $("#moHero").innerHTML = `<svg class="ring" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="#ffffff22" stroke-width="10"/><circle cx="48" cy="48" r="40" fill="none" stroke="${fails ? "#ff6b81" : "#5fd38d"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pctOk)}" transform="rotate(-90 48 48)"/><text x="48" y="54" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="Fraunces,Georgia,serif">${Math.round(pctOk * 100)}%</text></svg>
-      <div><h2><span class="pulse ${last && !last.ok ? "bad" : ""}"></span>${last && !last.ok ? "Last run failed" : "All checks green"}</h2><p>${allRows.length} scheduled runs · last ${last ? ago(last.at) : "pending"} · next in ${nextRun()} · ${live.length ? "live Claude" : "recorded Claude until the key is seen"}</p></div>
+      <div><h2><span class="pulse ${last && !last.ok ? "bad" : ""}"></span>${last && !last.ok ? "Last run failed" : "All checks green"}</h2><p>${allRows.length} scheduled runs · last ${last ? ago(last.at) : "pending"} · next in ${nextRun()} · ${live.length ? "live model" : "recorded model answers until the key is seen"}</p></div>
       <div class="mstat"><div><b>${worlds.toLocaleString()}</b><span>worlds</span></div><div><b>${checks.toLocaleString()}</b><span>safety checks</span></div><div><b>${fails}</b><span>failures</span></div></div>`; }
   $("#moKpis").innerHTML = [["Runs", allRows.length], ["Last run", allRows.length ? ago(allRows.at(-1)!.at) : "pending"], ["Next run", `in ${nextRun()}`], ["Failed runs", fails], ["Worlds tested", worlds.toLocaleString()],
     ["Safety checks", checks.toLocaleString()], ["Live runs", `${live.length} of ${allRows.length}`], ["Model decided", dec + fb ? `${Math.round((dec / (dec + fb)) * 100)}%` : "–"], ["p50 live", live.length ? `${live.at(-1)!.p50ms} ms` : "–"], ["Cost / day", live.length ? `$${(live.reduce((a, r) => a + r.costUsd, 0) / days).toFixed(2)}` : "$0.00"]]
@@ -2275,11 +2275,11 @@ async function renderMonitor() {
   let acc = allRows.slice(0, allRows.length - rows.length).reduce((a, r) => a + r.worlds.ran, 0);
   $("#moWorlds").innerHTML = sparkPts(rows.map((r) => (acc += r.worlds.ran)), labels, { color: "#7b1e3a", fmt: (v) => `${v.toLocaleString()} worlds` });
   const lr = rows.filter((r) => r.mode === "live" || r.mode === "record");
-  $("#moLat").innerHTML = lr.length ? sparkPts(lr.map((r) => r.p50ms), lr.map((r) => r.at), { color: "#5b6b8c", fmt: (v) => `${v} ms p50`, second: lr.map((r) => r.p95ms) }) : `<div class="none">No live runs in this range yet. The next run uses live Claude now that the key is set (in ${nextRun()}).</div>`;
+  $("#moLat").innerHTML = lr.length ? sparkPts(lr.map((r) => r.p50ms), lr.map((r) => r.at), { color: "#5b6b8c", fmt: (v) => `${v} ms p50`, second: lr.map((r) => r.p95ms) }) : `<div class="none">No live runs in this range yet. The next run uses the live model now that the key is set (in ${nextRun()}).</div>`;
   $$<SVGCircleElement>("#p-monitor circle.pt").forEach((c) => c.addEventListener("click", () => { moSel = c.dataset.at!; void renderMonitor(); }));
   $$<HTMLButtonElement>("#moStrip button").forEach((b) => b.onclick = () => { moSel = moSel === b.dataset.at ? null : b.dataset.at!; void renderMonitor(); });
   const shown = moSel && !rows.some((r) => r.at === moSel) ? [...rows, allRows.find((r) => r.at === moSel)!] : rows;
-  $("#moRuns").innerHTML = shown.length ? `<div class="mowrap"><table class="mot"><thead><tr><th>When</th><th>Model</th><th>Scenarios</th><th>New worlds</th><th>Real-user</th><th>Calls</th><th>p50</th><th>Cost</th><th></th></tr></thead><tbody>${shown.slice().reverse().map((r) => `<tr class="mor ${moSel === r.at ? "on" : ""}" data-at="${r.at}"><td>${new Date(r.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</td><td>${r.mode === "replay" ? "recorded" : `<b style="color:#8a6420">● ${esc(r.model)}</b>`}</td><td>${r.scenarios.passed}/${r.scenarios.ran}</td><td>${r.worlds.ran} · ${r.worlds.failed} failed</td><td>${r.users.asExpected}/${r.users.ran}</td><td>${r.calls}</td><td>${r.p50ms ? `${r.p50ms} ms` : "–"}</td><td>$${r.costUsd.toFixed(3)}</td><td class="${r.ok ? "ok" : "bad"}">${r.ok ? "✓" : "✗"}</td></tr>${moSel === r.at ? `<tr class="modet"><td colspan="9"><b>Scenarios run:</b> ${r.scenarios.ids.map(esc).join(", ")}<br><b>Model decided:</b> ${r.modelDecisions.parse} request parses, ${r.modelDecisions.offers} offer readings, ${r.modelDecisions.fellBack} fell back to rules · <b>Safety checks:</b> ${r.worlds.checks.toLocaleString()} in ${r.worlds.ran} never-seen worlds · <b>Real-user sentences:</b> ${r.users.asExpected} of ${r.users.ran} as a person would expect<br>Full report: <a href="https://github.com/AKilalours/thursday-dinner-concierge/tree/main/evals/history" target="_blank" rel="noopener">evals/history/${r.at.slice(0, 13).replace("T", "_")}.json ↗</a></td></tr>` : ""}`).join("")}</tbody></table></div>`
+  $("#moRuns").innerHTML = shown.length ? `<div class="mowrap"><table class="mot"><thead><tr><th>When</th><th>Model</th><th>Scenarios</th><th>New worlds</th><th>Real-user</th><th>Calls</th><th>p50</th><th>Cost</th><th></th></tr></thead><tbody>${shown.slice().reverse().map((r) => `<tr class="mor ${moSel === r.at ? "on" : ""}" data-at="${r.at}"><td>${new Date(r.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</td><td>${r.mode === "replay" ? "recorded" : `<b style="color:#8a6420">● live</b>`}</td><td>${r.scenarios.passed}/${r.scenarios.ran}</td><td>${r.worlds.ran} · ${r.worlds.failed} failed</td><td>${r.users.asExpected}/${r.users.ran}</td><td>${r.calls}</td><td>${r.p50ms ? `${r.p50ms} ms` : "–"}</td><td>$${r.costUsd.toFixed(3)}</td><td class="${r.ok ? "ok" : "bad"}">${r.ok ? "✓" : "✗"}</td></tr>${moSel === r.at ? `<tr class="modet"><td colspan="9"><b>Scenarios run:</b> ${r.scenarios.ids.map(esc).join(", ")}<br><b>Model decided:</b> ${r.modelDecisions.parse} request parses, ${r.modelDecisions.offers} offer readings, ${r.modelDecisions.fellBack} fell back to rules · <b>Safety checks:</b> ${r.worlds.checks.toLocaleString()} in ${r.worlds.ran} never-seen worlds · <b>Real-user sentences:</b> ${r.users.asExpected} of ${r.users.ran} as a person would expect<br>Full report: <a href="https://github.com/AKilalours/thursday-dinner-concierge/tree/main/evals/history" target="_blank" rel="noopener">evals/history/${r.at.slice(0, 13).replace("T", "_")}.json ↗</a></td></tr>` : ""}`).join("")}</tbody></table></div>`
     : `<p style="color:var(--dim);margin:0">No scheduled runs yet. They run at about 7:17 am, 3:17 pm and 11:17 pm New York time.</p>`;
   $$<HTMLElement>("#moRuns tr.mor").forEach((t) => t.onclick = () => { moSel = moSel === t.dataset.at ? null : t.dataset.at!; void renderMonitor(); });
 }
@@ -2462,8 +2462,8 @@ async function seedHistory() {
 // ---------- start ----------
 function renderLive() {
   const on = llm.target !== replayLLM && !(llm.live && llm.live.liveCalls === 0 && llm.live.replayed > 0), b = $("#livePill"); if (!b) return;
-  b.className = `livepill ${on ? "on" : ""}`; b.innerHTML = on ? `<span class="live"></span>Live Claude` : `<i>✳</i>Recorded Claude`;
-  b.title = on ? `Calls go to Claude now. ${llm.live?.liveCalls ?? 0} live calls this visit${llm.live?.replayed ? `, ${llm.live.replayed} fell back to recordings` : ""}.` : "Answers Claude really gave, replayed. Connect the server for live calls.";
+  b.className = `livepill ${on ? "on" : ""}`; b.innerHTML = on ? `<span class="live"></span>Live AI` : `<i>✳</i>Recorded AI`;
+  b.title = on ? `Calls go to the live model now. ${llm.live?.liveCalls ?? 0} live calls this visit${llm.live?.replayed ? `, ${llm.live.replayed} fell back to recordings` : ""}.` : "Answers the model really gave, replayed. Connect the server for live calls.";
 }
 if (API) fetch(`${API}/health`).then((r) => r.json()).then((h: { llm: boolean; email: boolean }) => { apiHealth = h; if (h.llm) { llm.live = new LiveThenReplay(new RemoteLLM(API), replayLLM); llm.target = llm.live; } renderLive(); }).catch(() => renderLive());
 renderLive(); setInterval(() => { if (llm.live) renderLive(); }, 3000);

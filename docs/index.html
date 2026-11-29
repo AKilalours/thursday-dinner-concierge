@@ -152,7 +152,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
 .lg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--dim);margin:6px 0 10px}.lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 .vc2{border-top:1px solid var(--line);padding-top:10px}.vc2 .vt{font:700 16px Fraunces,Georgia,serif;color:var(--wine2)}.vc2 .vs{font-size:12px;color:var(--dim);margin-bottom:6px}.vc2 s{color:var(--dim)}.vc2 .kv{margin-top:8px;font-size:12.5px}
 .cs{color:var(--dim);font-size:12px}.mono{font-family:JetBrains Mono,monospace;font-size:12px}
-.ai:empty:before{content:"✳ CLAUDE"}
+.ai:empty:before{content:"✳ AI"}
 .ctl tbody tr.cr{cursor:pointer}.ctl tbody tr.cr:hover td{background:#fbf7ef}.ctl td{vertical-align:middle;border-bottom:1px solid #f3ece1}.ctl b{font-weight:600}
 .btn.sm{padding:5px 12px;font-size:12px}
 tr.ev{display:none}tr.ev.open{display:table-row}tr.ev td{background:#fbf7ef}.evg{display:grid;grid-template-columns:1fr 1.3fr;gap:14px;align-items:start}@media(max-width:800px){.evg{grid-template-columns:1fr}}
@@ -278,7 +278,7 @@ table.ctable tr.bkr{cursor:pointer}table.ctable tr.bkr:hover td{background:#fbf6
 .cm .mt{font-size:11px;color:#b3a08c;margin:3px 6px}
 .cm.card2{max-width:min(520px,92%)}.cbtns{display:flex;gap:8px;margin-top:10px}.cbtns .btn[disabled]{opacity:.45}.cbtns .btn.chosen{opacity:1;outline:2px solid var(--gold)}.btn.danger{background:var(--rose);color:#fff;border-color:var(--rose)}
 .typing .bub{display:flex;gap:4px;padding:14px}.typing i{width:7px;height:7px;border-radius:50%;background:#c9b8a4;animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes bl{50%{opacity:.3;transform:translateY(-3px)}}
-.work{font-size:13px}.work summary{cursor:pointer;font-weight:600;color:var(--dim);display:flex;align-items:center;gap:8px}.work ol{margin:8px 0 0;padding-left:18px;max-height:240px;overflow:auto}.work li{margin:3px 0;color:#5d4f45}.work li b{text-transform:capitalize;margin-right:4px}.work li.c b{color:var(--wine)}.work li.s b{color:#5b6b8c}.work li.v b{color:#8a6212}.work li.m b{color:var(--sage)}.work li.bad{color:var(--rose)}
+.work{font-size:13px}.work summary{cursor:pointer;font-weight:600;color:var(--dim);display:flex;align-items:center;gap:8px}.work ol{margin:8px 0 0;padding-left:2.4em;max-height:240px;overflow:auto}.work li{margin:3px 0;color:#5d4f45}.work li b{text-transform:capitalize;margin-right:4px}.work li.c b{color:var(--wine)}.work li.s b{color:#5b6b8c}.work li.v b{color:#8a6212}.work li.m b{color:var(--sage)}.work li.bad{color:var(--rose)}
 .pc{margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.pch{padding:10px 12px;background:#fbf6ee;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.pch b{font:700 16px Fraunces,Georgia,serif;color:var(--wine2)}.pch span{font-size:12px;color:var(--dim)}
 .pcg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.pcg div{background:#fff;padding:8px 12px}.pcg span{display:block;font-size:11px;color:var(--dim)}.pcg b{font-size:14px}
 .chatchips{padding:8px 14px 0;display:flex;flex-wrap:wrap;gap:6px}.chatchips:empty{display:none}
@@ -514,7 +514,7 @@ pre.json{font:11px/1.5 JetBrains Mono,monospace;background:#1f1519;color:#f3e9de
     <div class="kpi" style="--c:var(--brass)"><div class="k">Saved</div><b id="kSave">$0</b></div>
     <div class="kpi" style="--c:var(--rose)"><div class="k">Injections</div><b id="kInj">0</b></div>
     <div class="kpi" style="--c:#5b6b8c"><div class="k">Emails</div><b id="kMail">0</b></div>
-    <div class="kpi" style="--c:var(--claude)"><div class="k">Claude calls</div><b id="kAI">0</b></div>
+    <div class="kpi" style="--c:var(--claude)"><div class="k">AI calls</div><b id="kAI">0</b></div>
   </div>
   <div class="board" id="board"></div>
   <div class="ddrawer" id="dDrawer"><button class="xclose" id="dClose">×</button>
@@ -626,7 +626,7 @@ pre.json{font:11px/1.5 JetBrains Mono,monospace;background:#1f1519;color:#f3e9de
   <div class="ph"><div><h1>Agent Watch</h1><p class="lead">The full suite, run on a schedule 3 times a day. Every row is a real run; tap one to open it.</p></div><div class="seg" id="moRange"><button data-r="10" class="on">Last 10</button><button data-r="30">Last 30</button><button data-r="all">All</button></div></div>
   <div class="mohero" id="moHero"></div>
   <div class="trk" id="moKpis"></div>
-  <div class="card" style="margin-bottom:14px"><div class="pt">Every run · green passed, red failed, gold used live Claude · tap one</div><div id="moStrip" class="mostrip"></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="pt">Every run · green passed, red failed, gold used the live model · tap one</div><div id="moStrip" class="mostrip"></div></div>
   <div class="mog"><div class="card"><div class="pt">Scenarios passing per run</div><div id="moPass" class="mochart"></div></div>
     <div class="card"><div class="pt">Never-seen worlds tested (cumulative)</div><div id="moWorlds" class="mochart"></div></div>
     <div class="card"><div class="pt">Live model latency, p50 / p95</div><div id="moLat" class="mochart"></div></div></div>
@@ -659,7 +659,7 @@ pre.json{font:11px/1.5 JetBrains Mono,monospace;background:#1f1519;color:#f3e9de
 <section class="page" id="p-fix">
   <div class="ph"><div><h1>Fix lab</h1><p class="lead">Find the failure in a real conversation. Fix it. Prove the fix.</p></div></div>
   <div class="fixg">
-    <div class="panel"><div class="pt">Incidents found by the Claude judge</div><div class="inclist" id="incList"></div></div>
+    <div class="panel"><div class="pt">Incidents found by the AI judge</div><div class="inclist" id="incList"></div></div>
     <div class="panel"><div class="stepper" id="fixSteps"><span>1 · Replay</span><span>2 · Diagnose</span><span>3 · Fix</span><span>4 · Prove</span></div>
       <button class="btn pri" id="fixGo">1 · Replay the failure ▶</button><div id="fixOut" class="fixout"></div></div>
   </div>
@@ -761,7 +761,7 @@ pre.json{font:11px/1.5 JetBrains Mono,monospace;background:#1f1519;color:#f3e9de
 </main>
 <div class="cap2" id="caption"><span id="capN"></span><b id="capT"></b></div>
 <script src="./config.js"></script>
-<script type="module" src="./app.js?v=9fe96d39cb"></script>
+<script type="module" src="./app.js?v=62a65bc11f"></script>
 <div id="kbar"><div class="kbox"><input id="kIn" placeholder="dinner for 12 with Acme next Thursday, somewhere private" autocomplete="off"><div id="kList"></div><div class="kfoot"><span>↑↓ to move</span><span>↵ to run</span><span>esc to close</span></div></div></div>
 <div id="toasts"></div>
 </body>
