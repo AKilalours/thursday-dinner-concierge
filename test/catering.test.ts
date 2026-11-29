@@ -62,3 +62,15 @@ describe("regression R31: a caterer's yes is an offer", () => {
       assert.equal((await t.classify(body)).label, "offer", body.slice(0, 60));
   });
 });
+
+it("R58: a catering order with no stated time stays at lunch even when the model says 7 pm", async () => {
+  const fake = { mode: "live" as const, async complete() { return { text: JSON.stringify({ partySize: 40, kind: "team_dinner", clientName: null, privateRoom: false, neighborhood: null, cuisine: null, maxPerHeadDollars: null, time24h: "19:00", dietary: [], notes: null }), inputTokens: 1, outputTokens: 1 }; } };
+  const { parseRequest } = await import("../src/parse/request.ts");
+  const r = await parseRequest(fake as never, "boxed lunches for 40 at the office on Wednesday", "2026-11-09");
+  assert.equal(r.request.category, "catering");
+  assert.equal(r.request.time, "12:00");
+  const b = await parseRequest(fake as never, "breakfast catering for 15 at the office Friday", "2026-11-09");
+  assert.equal(b.request.time, "08:30");
+  const s = await parseRequest({ ...fake, async complete() { return { text: JSON.stringify({ partySize: 30, kind: "team_dinner", clientName: null, privateRoom: false, neighborhood: null, cuisine: null, maxPerHeadDollars: null, time24h: "13:00", dietary: [], notes: null }), inputTokens: 1, outputTokens: 1 }; } } as never, "catered lunch for 30 at 1pm Thursday", "2026-11-09");
+  assert.equal(s.request.time, "13:00");
+});

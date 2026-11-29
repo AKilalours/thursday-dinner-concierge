@@ -278,7 +278,8 @@ export async function parseRequest(llm: LLM, text: string, today: string): Promi
     // A cap code derived from a total wins: the model may report the total itself as the per-head figure.
     maxPerHeadCents: v.maxPerHeadDollars !== null && totalBudgetCents(text) === null ? Math.round(v.maxPerHeadDollars * 100) : base.maxPerHeadCents,
     // Regression R24: an impossible model time ("25:00") is dropped for the sentence's own, never booked.
-    time: timeOk ? v.time24h! : base.time,
+    // Regression R58: a catering order with no time stated keeps lunch (or breakfast); the model's 7 pm default is a dinner habit.
+    time: base.category === "catering" && timeFrom(text, base.kind) === timeFrom("", base.kind) ? base.time : timeOk ? v.time24h! : base.time,
     dietary: v.dietary,
     notes: v.notes,
   });

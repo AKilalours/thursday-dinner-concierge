@@ -1543,8 +1543,8 @@ function choose(html: string, buttons: [string, string, string][]): Promise<stri
     card.querySelectorAll<HTMLButtonElement>("[data-k]").forEach((b) => b.onclick = () => { card.querySelectorAll("button").forEach((x) => x.setAttribute("disabled", "")); b.classList.add("chosen"); res(b.dataset.k!); });
   });
 }
-function propCard(v: Venue, roomName: string, date: string, n: number, allIn: number, deposit: number, extra = "") {
-  return `<div class="pc"><div class="pch"><b>${esc(v.name)}</b><span>${esc(v.neighborhood)} · ${esc(v.cuisine)}</span></div><div class="pcg"><div><span>Room</span><b>${esc(roomName)}</b></div><div><span>When</span><b>${when(eventWindow(date, "19:00").startsAt)}, ${date.slice(5)}</b></div><div><span>Guests</span><b>${n}</b></div><div><span>All-in</span><b>${usd(allIn)}</b></div><div><span>Per head</span><b>${usd(Math.round(allIn / n))}</b></div><div><span>Deposit</span><b>${deposit ? usd(deposit) : "none"}</b></div></div>${extra}</div>`;
+function propCard(v: Venue, roomName: string, date: string, n: number, allIn: number, deposit: number, extra = "", startsAt = eventWindow(date, "19:00").startsAt) {
+  return `<div class="pc"><div class="pch"><b>${esc(v.name)}</b><span>${esc(v.neighborhood)} · ${esc(v.cuisine)}</span></div><div class="pcg"><div><span>Room</span><b>${esc(roomName)}</b></div><div><span>When</span><b>${when(startsAt)}, ${date.slice(5)}</b></div><div><span>Guests</span><b>${n}</b></div><div><span>All-in</span><b>${usd(allIn)}</b></div><div><span>Per head</span><b>${usd(Math.round(allIn / n))}</b></div><div><span>Deposit</span><b>${deposit ? usd(deposit) : "none"}</b></div></div>${extra}</div>`;
 }
 async function chatSend(text: string) {
   text = text.trim(); if (!text || chatBusy) return; chatBusy = true; $<HTMLInputElement>("#chatIn").value = ""; $("#chatChips").innerHTML = "";
@@ -1581,7 +1581,7 @@ async function chatRequest(text: string) {
     if (p.kind === "pay_deposit") { for (const role of p.requiredRoles) await st.decide(p.id, approverFor(role, priya).id, role, "approve"); return "approved"; }
     for (const role of p.requiredRoles) {
       const who = approverFor(role, priya);
-      const k = await choose(`${role === "booker" ? "Here's what I'd book:" : `Over ${usd(company.policy.managerApprovalAboveCents)}, so ${esc(who.name)} also signs off.`}${role === "booker" ? propCard(v, room.name, localDate(p.startsAt), p.partySize, p.amountCents, depositOf(v, p)) : ""}`, [["y", role === "booker" ? "Approve" : `Approve as ${esc(who.name.split(" ")[0])}`, "pri"], ["n", "Decline", ""]]);
+      const k = await choose(`${role === "booker" ? "Here's what I'd book:" : `Over ${usd(company.policy.managerApprovalAboveCents)}, so ${esc(who.name)} also signs off.`}${role === "booker" ? propCard(v, room.name, localDate(p.startsAt), p.partySize, p.amountCents, depositOf(v, p), "", p.startsAt) : ""}`, [["y", role === "booker" ? "Approve" : `Approve as ${esc(who.name.split(" ")[0])}`, "pri"], ["n", "Decline", ""]]);
       await st.decide(p.id, who.id, role, k === "y" ? "approve" : "reject");
       if (k !== "y") return "rejected";
     }
@@ -1917,8 +1917,16 @@ function hLayout() {
   const [w, h] = hm.size(); if (!w) return; const k = 340 / w; hVH = Math.round(h * k);
   for (const v of venues) { const [x, y] = hm.toPoint(vLL.get(v.id)!); hPos.set(v.id, [x * k, y * k]); }
   const [ox, oy] = hm.toPoint(OFFICE); HQ = [ox * k, oy * k];
+  // Caterers deliver to the office, so their kitchens sit on a ring around it; their pins appear only when a catering run uses them.
+  supply.filter((v) => v.category === "catering").forEach((v, i, all) => { const a = (i / all.length) * 2 * Math.PI - Math.PI / 2; hPos.set(v.id, [HQ[0] + Math.cos(a) * 46, HQ[1] + Math.sin(a) * 34]); });
 }
-const vByName = (t: string) => venues.filter((v) => t.startsWith(v.name) || t.includes(` ${v.name}`) || t.includes(`${v.name},`) || t.includes(`${v.name}'s`)).sort((a, b) => b.name.length - a.name.length)[0];
+// A caterer's pin is drawn the first time the agent shortlists or emails it.
+function hEnsurePin(id: string) {
+  if (hp(id) || !hPos.has(id)) return; const v = supply.find((x) => x.id === id); if (!v) return; const [x, y] = hPos.get(id)!;
+  const g = document.createElementNS(SVGNS, "g"); g.setAttribute("class", "hp"); g.id = `hp_${id}`; g.dataset.v = id; g.setAttribute("style", "--cc:#2f8f83"); g.setAttribute("transform", `translate(${x} ${y})`);
+  g.innerHTML = `<circle class="halo" r="11" fill="url(#hglow)"/><circle class="dot" r="4"/><g class="tag"></g>`; $("#hMap").insertBefore(g, $("#hMap .hq"));
+}
+const vByName = (t: string) => supply.filter((v) => t.startsWith(v.name) || t.includes(` ${v.name}`) || t.includes(`${v.name},`) || t.includes(`${v.name}'s`)).sort((a, b) => b.name.length - a.name.length)[0];
 let hBusy = false, hDone = false, hQuiet = "", hRuns = 0, hWorld: VenueWorld | null = null;
 const SVGNS = "http://www.w3.org/2000/svg";
 const CUIS_COL: Record<string, string> = { italian: "#c0583f", steakhouse: "#7b1e3a", japanese: "#d23c5a", "new american": "#3a6ea5", french: "#5b4b8a", mediterranean: "#2f8f83", korean: "#e07a1f", seafood: "#1f7fa8" };
@@ -1947,15 +1955,15 @@ function hTag(id: string, text: string, cls: string) {
   const tag = g.querySelector(".tag")! as SVGGElement;
   // Less text on the map: only prices, injections and the winner get a label; everything else is told by colour.
   if (!/offer|inj|win/.test(cls)) { tag.innerHTML = ""; delete tag.dataset.side; return; }
-  const w = text.length * 3.4 + 8, [x, y] = hPos.get(id)!;
+  const w = text.length * 3.4 + 8, [x, y] = hPos.get(id) ?? HQ;
   const hq = (side: string) => { const ty = side === "down" ? y + 8 : y - 12; return Math.abs(HQ[0] - x) < w / 2 + 8 && Math.abs(HQ[1] - ty) < 14; };
-  const taken = (side: string) => hq(side) || [...$$<SVGGElement>(`.hp .tag[data-side='${side}']`)].some((t) => { const o = t.closest(".hp")!.id.slice(3); if (o === id || !t.innerHTML) return false; const [ox, oy] = hPos.get(o)!; return Math.abs(ox - x) < (w + 40) / 2 && Math.abs(oy - y) < 22; });
+  const taken = (side: string) => hq(side) || [...$$<SVGGElement>(`.hp .tag[data-side='${side}']`)].some((t) => { const o = t.closest(".hp")!.id.slice(3); if (o === id || !t.innerHTML) return false; const [ox, oy] = hPos.get(o) ?? HQ; return Math.abs(ox - x) < (w + 40) / 2 && Math.abs(oy - y) < 22; });
   if (!tag.dataset.side) tag.dataset.side = !taken("up") ? "up" : !taken("down") ? "down" : "right";
   const side = tag.dataset.side, dy = side === "down" ? 20 : side === "right" ? 6 : 0, dx = side === "right" ? w / 2 + 8 : 0;
   tag.innerHTML = `<rect x="${dx - w / 2}" y="${-17 + dy}" width="${w}" height="10" rx="5"/><text x="${dx}" y="${-10 + dy}">${esc(text)}</text>`;
 }
 function hPath(id: string) {
-  const [x, y] = hPos.get(id)!, [hx, hy] = HQ, mx = (x + hx) / 2, my = Math.min(y, hy) - 30;
+  hEnsurePin(id); const [x, y] = hPos.get(id) ?? HQ, [hx, hy] = HQ, mx = (x + hx) / 2, my = Math.min(y, hy) - 30;
   const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", `M${hx} ${hy} Q${mx} ${my} ${x} ${y}`); p.setAttribute("class", "hline"); p.id = `hl_${id}`;
   $("#hLines").append(p); const L = p.getTotalLength(); p.style.strokeDasharray = `${L}`; p.style.strokeDashoffset = `${L}`; void p.getBoundingClientRect(); p.style.strokeDashoffset = "0"; return p;
 }
@@ -1985,7 +1993,7 @@ async function hRun(text: string, opt: { preferVenueId?: string } = {}) {
     if (e.kind === "sourced") q(async () => {
       hStage("source"); const top = ((e.data?.top ?? []) as { venueId: string }[]).map((t) => t.venueId);
       $$<SVGGElement>(".hp").forEach((g) => g.classList.add("fade"));
-      for (const id of top) { const g = hp(id); g?.classList.remove("fade"); g?.classList.add("cand"); await sleep(70); }
+      for (const id of top) { hEnsurePin(id); const g = hp(id); g?.classList.remove("fade"); g?.classList.add("cand"); await sleep(70); }
       await sleep(500);
     });
     if (e.kind === "inquiries_sent") q(async () => {
@@ -2027,7 +2035,7 @@ async function hRun(text: string, opt: { preferVenueId?: string } = {}) {
   const ph = $("#hPhone");
   if (res.outcome === "booked" && res.chosenVenueId) {
     const v = supply.find((x) => x.id === res.chosenVenueId)!, bk = (await store.getBooking(res.bookingId!))!, room = v.rooms.find((r) => r.id === bk.roomId)!;
-    const [x, y] = hPos.get(v.id)!; const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", `M${HQ[0]} ${HQ[1]} L${x} ${y}`); p.setAttribute("class", "hwin"); $("#hLines").append(p);
+    const [x, y] = hPos.get(v.id) ?? HQ; const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", `M${HQ[0]} ${HQ[1]} L${x} ${y}`); p.setAttribute("class", "hwin"); $("#hLines").append(p);
     ph.insertAdjacentHTML("beforeend", `<div class="ph-ok"><div class="ph-check">✓</div><b>Booked</b><span>${esc(v.name)} · ${when(bk.startsAt)}</span><span>${res.paymentId ? "Deposit paid to venue on file" : "No deposit"}</span></div>`);
     confetti(); toast("Booked", `${v.name} · ${bk.partySize} guests`);
     setLastBooking({ venue: v, roomName: room.name, partySize: bk.partySize, date: localDate(bk.startsAt), dietary: res.request?.dietary ?? [], client: res.request?.clientName ?? "Guests", world, threadId: `thr_${res.runId}_${v.id}` });
