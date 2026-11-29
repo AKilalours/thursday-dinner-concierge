@@ -95,7 +95,14 @@ export function totalBudgetCents(text: string): number | null {
   const ways = String.raw`(?:\d{1,3}|two|three|four|five|six|seven|eight|nine|ten|twelve) ways`;
   const split = String.raw`(?:to )?split(?: ${ways}| evenly| (?:between|among) ${us})?|to share|shared(?: (?:between|among) ${us})?`;
   const whole = String.raw`for (?:the (?:whole )?|our (?:whole )?)?(?:group|table|team|party)|for (?:${us}|everyone|everybody)|between ${us}|${split}`;
+  // Regression R58: "$400 max" and "no more than $400" booked $528 all-in. A ceiling word marks a total when the figure
+  // has a "$" or "k" and no per-head word follows; reading a per-head figure as a total only ever asks, never overspends.
+  const perHeadNext = String.raw`(?!\s*(?:\/|a |an |per |pp|each|bucks|dollars|head|person|guest))`;
+  const ceiling = String.raw`max(?:imum)?|tops|at most|or less|or under`;
+  const cap = String.raw`\b(?:under|below|max(?:imum)?|no more than|not more than|up to|at most|less than)\s+`;
   const m = t.match(new RegExp(String.raw`${money}\s*(?:total|all[- ]in|in total|overall|${whole})\b`))
+    ?? t.match(new RegExp(String.raw`${money}\s*(?:${ceiling})\b${perHeadNext}`))
+    ?? t.match(new RegExp(String.raw`${cap}${money}${perHeadNext}`))
     ?? t.match(new RegExp(String.raw`\b(?:total budget|budget|spend)\s*(?:of|is|:|around|about|max)?\s*${bare}(?!\s*(?:\/|a |per |pp|each))`));
   if (!m) return null;
   const k = m[1].endsWith("k");

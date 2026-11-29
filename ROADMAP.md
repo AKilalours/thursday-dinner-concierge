@@ -43,9 +43,12 @@ One small, tested improvement at a time. Top of "Ideas" goes next.
 - "under 80 bucks a head" is read, but "8 bucks a head" (one digit) is not; decide whether a one-digit per-head figure should be asked about.
 - "dinner for my team of 8 with Acme" drops Acme, since any "team" makes it a team dinner with no client; decide whether a named client should win.
 - "my team of 8 plus me" and "a team of 6 and 2 clients" are untested; check an added person is counted on top of "team of N".
+- "dinner for 4 on Friday at 7 for Acme's CFO" drops Acme; a possessive client after "for" is never read as the client.
+- "$100 max each" sets no cap (neither a total nor per head); "max each" should read like "$100 each".
 
 ## Shipped
 
+- 2026-11-29: "dinner for 4 friday, $400 max" booked Lantern Row at about $528 all-in and paid the deposit (and "no more than $400", "up to $300", "$600 tops", "under $400" did the same); a ceiling word with a "$" figure is now a total divided by the headcount ($100 a head here, Rue Margaux), while "max $90 per head" stays per head and "for up to 8" is not money (R58); real-user sentences 113 → 115.
 - 2026-11-29: "dinner for my team of 8 on Friday" asked "How many guests?" (and "crew of 6", "table of 5" did the same); "team/crew/table of N" is now the headcount like "group of N", in digits or words, while "team of 6-8" is still asked as a range (R57); real-user sentences 111 → 113.
 - 2026-11-28: "dinner for 6 on Friday, $500 split 6 ways" booked Lantern Row at about $791 all-in and paid the deposit (and "$400 to share", "$600 split evenly", "$300 split between us" did the same); these are now a total divided by the headcount ($83 a head here, Rue Margaux), while "we'll split the bill" with no money sets no cap (R56); real-user sentences 109 → 111.
 - 2026-11-28: "LUNCH W/ ACME FOR 6 ON FRIDAY" named the client "ACME FOR" in the proposal and the venue email (and "DINNER FOR 4 W/HOOLI" was "HOOLI ON"); "W/" now keeps an all-caps sentence one-case, and "for", "on" or "at" never end a client name (R55); real-user sentences 107 → 109.

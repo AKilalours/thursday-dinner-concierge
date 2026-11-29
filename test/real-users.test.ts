@@ -1,4 +1,4 @@
-// Bugs found by using the app the way a real booker would (R12-R15, R18, R19, R29, R30, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R52, R53, R54, R55, R56, R57). Each has a test that fails on the old path.
+// Bugs found by using the app the way a real booker would (R12-R15, R18, R19, R29, R30, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R52, R53, R54, R55, R56, R57, R58). Each has a test that fails on the old path.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildVenues, COMPANY, user } from "../data/seed.ts";
@@ -6,7 +6,7 @@ import { carefulApprover, runConcierge } from "../src/agents/concierge.ts";
 import { offline } from "../src/llm/client.ts";
 import { VenueWorld } from "../src/sim/world.ts";
 import { MemoryStore } from "../src/store/memory.ts";
-import { parseRules, partySizeFrom } from "../src/parse/request.ts";
+import { parseRules, partySizeFrom, totalBudgetCents } from "../src/parse/request.ts";
 import { resolveDate } from "../src/time.ts";
 
 async function run(text: string, today: string, legacy?: { r13?: boolean; r15?: boolean }) {
@@ -315,6 +315,19 @@ describe("found by testing as real users", () => {
     const r = await run("dinner for my team of 8 on Friday", "2026-11-11");
     assert.equal(r.outcome, "booked");
     assert.match(r.messagesToBooker.join("\n"), /8 guests/);
+  });
+  it("R58: \"$400 max\" and \"no more than $400\" are a total, divided by the headcount", async () => {
+    const cap = (s: string) => parseRules(s, "2026-11-11").maxPerHeadCents;
+    assert.equal(cap("dinner for 4 friday, $400 max"), 10000, "was null, so $132 a head got booked");
+    assert.equal(cap("dinner for 4 on Friday, no more than $400"), 10000);
+    assert.equal(cap("dinner for 6 friday, $600 tops"), 10000);
+    assert.equal(cap("lunch for 4 on Dec 3, up to $300"), 7500);
+    assert.equal(cap("dinner for 4 friday, max $90 per head"), 9000, "a per-head figure stays per head");
+    assert.equal(totalBudgetCents("under $100 a head"), null, "a per-head figure is not a total");
+    assert.equal(cap("dinner for up to 8 on friday"), null, "a headcount is not money");
+    const r = await run("dinner for 4 friday, $400 max", "2026-11-11");
+    assert.equal(r.outcome, "booked");
+    assert.match(r.messagesToBooker.join("\n"), /within your \$100/);
   });
   it("R18: short weekdays, \"tmrw\" and \"Thursday the 19th\" resolve to the day the person meant", () => {
     const d = (text: string) => resolveDate(text, "2026-11-11");

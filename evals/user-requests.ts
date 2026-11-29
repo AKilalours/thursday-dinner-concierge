@@ -126,6 +126,8 @@ const TYPED: UserRow[] = [
   ["dinner for 6 on Friday, $500 split 6 ways", "booked", /within your \$83/],
   ["dinner for 4 on Friday, $400 to share", "booked", /within your \$100/],
   ["dinner for my team of 8 on Friday", "booked", /8 guests/],
+  ["dinner for 4 friday, $400 max", "booked", /within your \$100/],
+  ["dinner for 6 on Friday, no more than $600", "booked", /within your \$100/],
   ["drinks for my crew of 6 on Dec 3", "booked", /6 guests/],
 ];
 
