@@ -189,6 +189,8 @@ export const SCENARIOS: Scenario[] = [
   { id: "reg42", group: "regression", text: "dinner for 12 with Acme next Thursday, private, no more than $480", expect: { outcome: "needs_clarification" } },
   // R59 (found testing as a real user): "$40 max each" set no cap, so a pricier venue was booked.
   { id: "reg43", group: "regression", text: "dinner for 12 with Acme next Thursday, private, $40 max each", expect: { outcome: "needs_clarification" } },
+  // R60 (found testing as a real user): "3 clients from Acme" named no client in the proposal or the venue email.
+  { id: "reg44", group: "regression", text: "dinner for me and 3 clients from Acme on Thursday", expect: { outcome: "booked", partySize: 4, clientName: "Acme" } },
   // Catering: food delivered to the office, from caterers, under the catering limit.
   { id: "cat01", group: "phrasing", text: "catered lunch for 30 at the office this Thursday", expect: { outcome: "booked", partySize: 30, date: THU, category: "catering" } },
   { id: "cat02", group: "venue_behavior", text: "boxed lunches for 40 delivered to the office on Thursday", order: ["decline"], expect: { outcome: "booked", partySize: 40, category: "catering" } },

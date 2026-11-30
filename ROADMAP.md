@@ -45,9 +45,12 @@ One small, tested improvement at a time. Top of "Ideas" goes next.
 - "my team of 8 plus me" and "a team of 6 and 2 clients" are untested; check an added person is counted on top of "team of N".
 - "dinner for 4 on Friday at 7 for Acme's CFO" drops Acme; a possessive client after "for" is never read as the client.
 - "$100 max for the table" and "max $100 for everyone" are untested; check a ceiling word plus "for the table" still reads as a total.
+- "dinner for 4 with people from the office on Friday" names the client "People" (one-case "with people" is read as a name); "with people/guests/folks" should never be a client.
+- "dinner for 4 for the Acme folks" and "Acme's team" still name no client; a capitalised name before "folks/team/people" could be the client.
 
 ## Shipped
 
+- 2026-11-30: "dinner for me and 3 clients from Acme on Thursday" booked with no client named in the proposal or the venue email (and "3 people from Hooli", "2 execs from Initech" did the same); "clients/people/guests from <Name>" now names the client in any case, while "people from Sales" and "clients from out of town" name none (R60); real-user sentences 117 → 119.
 - 2026-11-29: "dinner for 6 on Friday, $100 max each" booked with no spend cap (and "$100 max per head", "$90 tops each", "80 max per person" did the same); a ceiling word before the per-head word is now a per-head cap, while "$600 max" stays a total and "for 10 max each" is not money (R59); real-user sentences 115 → 117.
 - 2026-11-29: "dinner for 4 friday, $400 max" booked Lantern Row at about $528 all-in and paid the deposit (and "no more than $400", "up to $300", "$600 tops", "under $400" did the same); a ceiling word with a "$" figure is now a total divided by the headcount ($100 a head here, Rue Margaux), while "max $90 per head" stays per head and "for up to 8" is not money (R58); real-user sentences 113 → 115.
 - 2026-11-29: "dinner for my team of 8 on Friday" asked "How many guests?" (and "crew of 6", "table of 5" did the same); "team/crew/table of N" is now the headcount like "group of N", in digits or words, while "team of 6-8" is still asked as a range (R57); real-user sentences 111 → 113.

@@ -168,6 +168,9 @@ const NOT_A_NAME = /^(on|next|this|the|a|an|at|in|for|tomorrow|tonight|team|folk
 // "Globex Two"). A weekday, month, "tmrw" or "two weeks" (or "thanksgiving", R53) is when the dinner is, never the second word of a name.
 const DATE_WORD = /^(?:mon|monday|tue|tues|tuesday|wed|weds|wednesday|thu|thur|thurs|thursday|fri|friday|sat|saturday|sun|sunday|jan|january|feb|february|mar|march|apr|april|may|jun|june|jul|july|aug|august|sep|sept|september|oct|october|nov|november|dec|december|today|tonight|thanksgiving|tomorrow|tmrw|tmr|(?:two|three|four|five|six) (?:days?|weeks?))\b/i;
 
+// Who can come "from" a client company: "3 clients from Acme", "people from Hooli".
+const FROM_CLIENT = "clients?|customers?|prospects?|guests|people|folks|execs|executives|reps|investors|partners";
+
 // Regression R55: "LUNCH W/ ACME FOR 6" named the client "ACME FOR"; "for", "on" or "at" never end a name, in any case.
 function withoutDateWord(name: string, after: string): string {
   const [first, second] = name.split(/\s+/);
@@ -192,18 +195,24 @@ export function parseRules(raw: string, today: string): BookingRequest {
     .replace(/\b(?:Mon|Tue|Tues|Wed|Weds|Thu|Thur|Thurs|Fri|Sat|Sun)(?:day|nesday|sday|urday)?\b|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)(?:uary|ruary|ch|il|e|y|ust|tember|ober|ember)?\b/g, "")
     .replace(/(?:^|[.!?:])\s*[A-Z]/g, "")
     .replace(/\bI\b|(?<=\d ?)[AP]M\b|\b(?:Dinner|Lunch|Drinks|Breakfast|Brunch|Happy|Hour|Team)\b/g, ""));
+  const capitalised = (lead: string) => (_m: string, the: string | undefined, w: string, w2: string | undefined) => {
+    if (/^(a|an|our|my|some|me|us|them|you|everyone|team|group|crew|something|someone|anything|it|this|that|clients?|colleagues|friends|family|kids|vegetarians|vegans|dietary|outdoor|indoor|seating|patio|terrace|garden|views?|wine|live|music|parking|wheelchair|step-free|good|great|nice|quiet|work|office|out|home|town|\d.*)$/.test(w)) return _m;
+    const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
+    const second = w2 && !/[,.]$/.test(w) && !NOT_A_NAME.test(w2.trim()) ? ` ${cap(w2.trim())}` : (w2 ?? "");
+    return `${lead}${the ?? ""}${cap(w)}${second}`;
+  };
   const named = /[a-z]/.test(text) && capitalisesNames ? text
-    : t.replace(/\bwith (the )?([a-z][\w&.'-]*)( [a-z][\w&.'-]*)?/g, (_m, the: string | undefined, w: string, w2: string | undefined) => {
-      if (/^(a|an|our|my|some|me|us|them|you|everyone|team|group|crew|something|someone|anything|it|this|that|clients?|colleagues|friends|family|kids|vegetarians|vegans|dietary|outdoor|indoor|seating|patio|terrace|garden|views?|wine|live|music|parking|wheelchair|step-free|good|great|nice|quiet|\d.*)$/.test(w)) return _m;
-      const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
-      const second = w2 && !/[,.]$/.test(w) && !NOT_A_NAME.test(w2.trim()) ? ` ${cap(w2.trim())}` : (w2 ?? "");
-      return `with ${the ?? ""}${cap(w)}${second}`;
-    });
+    : t.replace(/\bwith (the )?([a-z][\w&.'-]*)( [a-z][\w&.'-]*)?/g, capitalised("with "))
+      .replace(new RegExp(`\\b(${FROM_CLIENT}) (from|at) (the )?([a-z][\\w&.'-]*)( [a-z][\\w&.'-]*)?`, "g"),
+        (m, who: string, prep: string, the, w: string, w2) => capitalised(`${who} ${prep} `)(m, the, w, w2));
   const kind: EventKind = /\blunch\b/.test(t) ? "client_lunch"
     : /happy hour|\bdrinks\b/.test(t) ? "happy_hour"
     : /\b(our|my) team\b|team dinner|offsite|team outing|celebrat/.test(t) && !/client|customer|prospect/.test(t) ? "team_dinner"
     : "client_dinner";
-  const client = named.match(/\bwith (?:the )?([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*)?)(?:\s+(?:team|folks|group|execs|leadership|crew))?/);
+  // Regression R60: "for me and 3 clients from Acme" lost Acme, so the venue email and the proposal named no client.
+  // "clients/people/guests from <Name>" names the client too; an internal team ("people from Sales") does not.
+  const client = named.match(/\bwith (?:the )?([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*)?)(?:\s+(?:team|folks|group|execs|leadership|crew))?/)
+    ?? named.match(new RegExp(`\\b(?:${FROM_CLIENT}) (?:from|at) (?:the )?(?!(?:Sales|Marketing|Finance|Legal|Engineering|Ops|Product|Hr|HR|It|IT|Design|Support)\\b)([A-Z][\\w&.'-]*(?:\\s+[A-Z][\\w&.'-]*)?)`));
   // "with Acme. Thanks!" is Acme: a name ends at a full stop.
   const clientName = client && !/^(Our|My|The|A|An|Some)$/.test(client[1])
     ? withoutDateWord(client[1], named.slice(client.index! + client[0].indexOf(client[1]) + client[1].length)).replace(/\.(\s.*)?$/, "") || null

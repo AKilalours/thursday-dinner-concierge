@@ -1,4 +1,4 @@
-// Bugs found by using the app the way a real booker would (R12-R15, R18, R19, R29, R30, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R52, R53, R54, R55, R56, R57, R58, R59). Each has a test that fails on the old path.
+// Bugs found by using the app the way a real booker would (R12-R15, R18, R19, R29, R30, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R52, R53, R54, R55, R56, R57, R58, R59, R60). Each has a test that fails on the old path.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildVenues, COMPANY, user } from "../data/seed.ts";
@@ -340,6 +340,20 @@ describe("found by testing as real users", () => {
     const r = await run("dinner for 6 on Friday, $100 max each", "2026-11-11");
     assert.equal(r.outcome, "booked");
     assert.match(r.messagesToBooker.join("\n"), /within your \$100/);
+  });
+  it("R60: \"3 clients from Acme\" names Acme as the client", async () => {
+    const client = (s: string) => parseRules(s, "2026-11-11").clientName;
+    assert.equal(client("dinner for me and 3 clients from Acme on Thursday"), "Acme", "was null, so no client was named");
+    assert.equal(client("dinner for 4 on Friday with 3 people from Hooli"), "Hooli");
+    assert.equal(client("dinner for 4 with 2 execs from Initech Friday at 7"), "Initech", "a weekday never ends a name");
+    assert.equal(client("dinner for 4 on Dec 3 with clients from Globex Corp. Thanks"), "Globex Corp");
+    assert.equal(client("dinner for 4 with 3 people from Sales on Friday"), null, "an internal team is not a client");
+    assert.equal(client("dinner for me and 3 clients on Thursday"), null);
+    assert.equal(client("DINNER FOR ME AND 3 CLIENTS FROM ACME ON THURSDAY"), "Acme", "one-case sentences too");
+    assert.equal(client("dinner for 4 with clients from out of town friday"), null);
+    const r = await run("dinner for me and 3 clients from Acme on Thursday", "2026-11-11");
+    assert.equal(r.outcome, "booked");
+    assert.match(r.messagesToBooker.join("\n"), /4 guests with Acme\./);
   });
   it("R18: short weekdays, \"tmrw\" and \"Thursday the 19th\" resolve to the day the person meant", () => {
     const d = (text: string) => resolveDate(text, "2026-11-11");
