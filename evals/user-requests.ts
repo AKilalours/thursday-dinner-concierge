@@ -135,6 +135,8 @@ const TYPED: UserRow[] = [
   ["dinner for 4 on Friday with 3 people from Hooli", "booked", /4 guests with Hooli\./],
   ["dinner for 4 with people from the office on Friday", "booked", /, 4 guests\. /],
   ["lunch for 6 with new hires on friday", "booked", /, 6 guests\. /],
+  ["dinner for 4 with Sales on Friday", "booked", /, 4 guests\. /],
+  ["lunch for 6 with the marketing team friday", "booked", /, 6 guests\. /],
 ];
 
 /** Typed by me and testers, plus every sentence real people reported from the app (evals/reported.ts). */

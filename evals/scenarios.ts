@@ -193,6 +193,8 @@ export const SCENARIOS: Scenario[] = [
   { id: "reg44", group: "regression", text: "dinner for me and 3 clients from Acme on Thursday", expect: { outcome: "booked", partySize: 4, clientName: "Acme" } },
   // R61 (found testing as a real user): "with people from the office" named the client "People" in the venue email.
   { id: "reg45", group: "regression", text: "dinner for 4 with people from the office on Dec 3", today: "2026-11-11", expect: { outcome: "booked", partySize: 4, date: "2026-12-03", clientName: null } },
+  // R62 (found testing as a real user): "with Sales" named the client "Sales" in the venue email.
+  { id: "reg46", group: "regression", text: "dinner for 4 with Sales on Dec 3", today: "2026-11-11", expect: { outcome: "booked", partySize: 4, date: "2026-12-03", clientName: null } },
   // Catering: food delivered to the office, from caterers, under the catering limit.
   { id: "cat01", group: "phrasing", text: "catered lunch for 30 at the office this Thursday", expect: { outcome: "booked", partySize: 30, date: THU, category: "catering" } },
   { id: "cat02", group: "venue_behavior", text: "boxed lunches for 40 delivered to the office on Thursday", order: ["decline"], expect: { outcome: "booked", partySize: 40, category: "catering" } },

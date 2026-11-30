@@ -171,6 +171,9 @@ const DATE_WORD = /^(?:mon|monday|tue|tues|tuesday|wed|weds|wednesday|thu|thur|t
 // Who can come "from" a client company: "3 clients from Acme", "people from Hooli".
 const FROM_CLIENT = "clients?|customers?|prospects?|guests|people|folks|execs|executives|reps|investors|partners";
 
+// An internal team is never the client being hosted: "people from Sales", "with Sales", "with the sales team".
+const INTERNAL_TEAM = "(?!(?:Sales|Marketing|Finance|Legal|Engineering|Ops|Product|Hr|HR|It|IT|Design|Support)\\b)";
+
 // Regression R55: "LUNCH W/ ACME FOR 6" named the client "ACME FOR"; "for", "on" or "at" never end a name, in any case.
 function withoutDateWord(name: string, after: string): string {
   const [first, second] = name.split(/\s+/);
@@ -212,8 +215,9 @@ export function parseRules(raw: string, today: string): BookingRequest {
     : "client_dinner";
   // Regression R60: "for me and 3 clients from Acme" lost Acme, so the venue email and the proposal named no client.
   // "clients/people/guests from <Name>" names the client too; an internal team ("people from Sales") does not.
-  const client = named.match(/\bwith (?:the )?([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*)?)(?:\s+(?:team|folks|group|execs|leadership|crew))?/)
-    ?? named.match(new RegExp(`\\b(?:${FROM_CLIENT}) (?:from|at) (?:the )?(?!(?:Sales|Marketing|Finance|Legal|Engineering|Ops|Product|Hr|HR|It|IT|Design|Support)\\b)([A-Z][\\w&.'-]*(?:\\s+[A-Z][\\w&.'-]*)?)`));
+  // Regression R62: "dinner for 4 with Sales on Friday" named the client "Sales"; the "with" path skips internal teams too.
+  const client = named.match(new RegExp(`\\bwith (?:the )?${INTERNAL_TEAM}([A-Z][\\w&.'-]*(?:\\s+[A-Z][\\w&.'-]*)?)(?:\\s+(?:team|folks|group|execs|leadership|crew))?`))
+    ?? named.match(new RegExp(`\\b(?:${FROM_CLIENT}) (?:from|at) (?:the )?${INTERNAL_TEAM}([A-Z][\\w&.'-]*(?:\\s+[A-Z][\\w&.'-]*)?)`));
   // "with Acme. Thanks!" is Acme: a name ends at a full stop.
   const clientName = client && !/^(Our|My|The|A|An|Some)$/.test(client[1])
     ? withoutDateWord(client[1], named.slice(client.index! + client[0].indexOf(client[1]) + client[1].length)).replace(/\.(\s.*)?$/, "") || null
