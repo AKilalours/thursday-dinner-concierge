@@ -1,4 +1,4 @@
-// Bugs found by using the app the way a real booker would (R12-R15, R18, R19, R29, R30, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R52, R53, R54, R55, R56, R57, R58, R59, R60). Each has a test that fails on the old path.
+// Bugs found by using the app the way a real booker would (R12-R15, R18, R19, R29, R30, R33, R34, R35, R36, R37, R38, R39, R40, R41, R42, R43, R44, R45, R46, R47, R48, R49, R50, R52, R53, R54, R55, R56, R57, R58, R59, R60, R61). Each has a test that fails on the old path.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildVenues, COMPANY, user } from "../data/seed.ts";
@@ -354,6 +354,18 @@ describe("found by testing as real users", () => {
     const r = await run("dinner for me and 3 clients from Acme on Thursday", "2026-11-11");
     assert.equal(r.outcome, "booked");
     assert.match(r.messagesToBooker.join("\n"), /4 guests with Acme\./);
+  });
+  it("R61: \"with people from the office\" names no client", async () => {
+    const client = (s: string) => parseRules(s, "2026-11-11").clientName;
+    assert.equal(client("dinner for 4 with people from the office on Friday"), null, "was \"People\" in the proposal and the venue email");
+    assert.equal(client("dinner for 4 with guests on Friday"), null);
+    assert.equal(client("lunch for 4 with coworkers friday"), null);
+    assert.equal(client("dinner for 6 with new hires on friday"), null, "was \"New Hires\"");
+    assert.equal(client("dinner for 4 with acme friday"), "Acme", "a one-case name is still read");
+    assert.equal(client("dinner for 4 with partners from Acme friday"), "Acme", "\"partners from Acme\" still names Acme");
+    const r = await run("dinner for 4 with people from the office on Friday", "2026-11-11");
+    assert.equal(r.outcome, "booked");
+    assert.doesNotMatch(r.messagesToBooker.join("\n"), /People/);
   });
   it("R18: short weekdays, \"tmrw\" and \"Thursday the 19th\" resolve to the day the person meant", () => {
     const d = (text: string) => resolveDate(text, "2026-11-11");
