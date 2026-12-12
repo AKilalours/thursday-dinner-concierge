@@ -1,0 +1,45 @@
+{
+ "at": "2026-12-12T05:53:05.564Z",
+ "mode": "replay",
+ "model": "claude-sonnet-4-5",
+ "scenarios": {
+  "ran": 12,
+  "passed": 12,
+  "ids": [
+   "reg20",
+   "reg21",
+   "reg22",
+   "reg23",
+   "reg24",
+   "reg25",
+   "reg26",
+   "reg27",
+   "reg28",
+   "reg29",
+   "reg30",
+   "reg31"
+  ]
+ },
+ "modelDecisions": {
+  "parse": 0,
+  "offers": 2,
+  "fellBack": 35
+ },
+ "worlds": {
+  "ran": 500,
+  "checks": 3405,
+  "failed": 0,
+  "firstSeed": 29950913000
+ },
+ "users": {
+  "ran": 123,
+  "asExpected": 123
+ },
+ "calls": 62,
+ "p50ms": 0,
+ "p95ms": 0,
+ "tokens": 998,
+ "costUsd": 0,
+ "ok": true,
+ "failures": []
+}
