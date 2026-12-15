@@ -10,10 +10,10 @@
 // Each run appends one row to docs/monitor.json (charted on the site's Monitor page) and writes a full report to
 // evals/history/. Any failure exits non-zero and writes evals/history/FAILURE.md, which CI turns into a GitHub issue.
 //
-// Without ANTHROPIC_API_KEY the model check replays recordings (no cost); with it, calls are capped per run.
+// Without LLM_API_KEY the model check replays recordings (no cost); with it, calls are capped per run.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { Completion, LLM } from "../src/llm/client.ts";
-import { llmFromEnv } from "../src/llm/client.ts";
+import { llmFromEnv, RECORDED_MODEL } from "../src/llm/client.ts";
 import { offline } from "../src/llm/client.ts";
 import { fuzzOne, runScenario } from "./runner.ts";
 import { SCENARIOS } from "./scenarios.ts";
@@ -86,7 +86,7 @@ for (const row of REAL_USER_REQUESTS) {
 const ms = [...llm.ms].sort((a, b) => a - b), q = (p: number) => (ms.length ? ms[Math.min(ms.length - 1, Math.floor(p * ms.length))] : 0);
 const live = llm.mode === "live" || llm.mode === "record";
 const row: Row = {
-  at, mode: llm.mode, model: process.env.ANDE_MODEL ?? "claude-sonnet-4-5",
+  at, mode: llm.mode, model: process.env.LLM_MODEL ?? RECORDED_MODEL,
   scenarios: { ran: slice.length, passed, ids: slice.map((s) => s.id) },
   modelDecisions: { parse, offers, fellBack },
   worlds: { ran: WORLDS, checks, failed: worldFails, firstSeed },

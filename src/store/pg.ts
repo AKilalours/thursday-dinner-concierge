@@ -6,7 +6,7 @@ import type { Proposal, Role, Venue } from "../domain/types.ts";
 import { StoreError } from "./store.ts";
 import type { BookingRow, Memory, PaymentRow, Store, VenueFact } from "./store.ts";
 
-export interface Session { role?: "ande_agent" | "ande_approver"; userId?: string; companyId?: string; now?: string }
+export interface Session { role?: "tdc_agent" | "tdc_approver"; userId?: string; companyId?: string; now?: string }
 export interface Driver { query(sql: string, params: unknown[], session: Session): Promise<Record<string, any>[]> }
 
 /** Production driver over node-postgres: BEGIN; SET LOCAL ROLE; set_config(...); query; COMMIT. */
@@ -99,7 +99,7 @@ export class PgStore implements Store {
   setNow(iso: string) { this.now = iso; }
 
   private q(sql: string, params: unknown[] = [], s: Session = {}) {
-    return this.db.query(sql, params, { role: "ande_agent", now: this.now, ...s }).catch(mapError);
+    return this.db.query(sql, params, { role: "tdc_agent", now: this.now, ...s }).catch(mapError);
   }
 
   async init(venues: Venue[]) {
@@ -154,7 +154,7 @@ export class PgStore implements Store {
 
   async decide(proposalId: string, userId: string, role: Role, decision: "approve" | "reject") {
     await this.db.query("INSERT INTO approvals (proposal_id, role, user_id, decision) VALUES ($1, $2, $3, $4)",
-      [proposalId, role, userId, decision], { role: "ande_approver", now: this.now }).catch(mapError);
+      [proposalId, role, userId, decision], { role: "tdc_approver", now: this.now }).catch(mapError);
     const p = await this.getProposal(proposalId);
     if (!p) throw new StoreError("unknown", `no proposal ${proposalId}`);
     return p;

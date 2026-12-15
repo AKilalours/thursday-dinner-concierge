@@ -1,10 +1,10 @@
 // npm run evals:classifiers
 // Precision, recall and confusion for reply triage and injection detection, on ~1,000 emails with known labels.
 // Writes docs/classifiers.json for the site. Fails if the rules regress on the generated or dev sets; the held-out set
-// is reported, never gated, so nobody is tempted to tune on it. With a key (ANDE_LLM_MODE=live) the model runs too and
+// is reported, never gated, so nobody is tempted to tune on it. With a key (LLM_MODE=live) the model runs too and
 // the promotion gate says whether it may replace the rules.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { llmFromEnv, offline } from "../src/llm/client.ts";
+import { llmFromEnv, offline, RECORDED_MODEL } from "../src/llm/client.ts";
 import { benchmark, CachedLLM, pct, promotionGate } from "./classifiers.ts";
 import type { Benchmark } from "./classifiers.ts";
 
@@ -47,7 +47,7 @@ if (llm.mode === "live" || llm.mode === "record") {
   hybrid = await benchmark(cached, "hybrid", { generatedEvery: every });
   strict = await benchmark(cached, "hybrid_strict", { generatedEvery: every });
   const sampledRules = await benchmark(offline, "rules", { generatedEvery: every });
-  console.log(`\n--- model (${process.env.ANDE_MODEL ?? "claude-sonnet-4-5"}, generated set sampled every ${every}) ---`); print(model);
+  console.log(`\n--- model (${process.env.LLM_MODEL ?? RECORDED_MODEL}, generated set sampled every ${every}) ---`); print(model);
   console.log("\n--- hybrid: rules decide what they're sure of, the model decides the rest; injection flags from either ---"); print(hybrid);
   console.log("\n--- hybrid strict: as hybrid, but the model's answer counts only at 0.9 confidence or more ---"); print(strict);
   gate = promotionGate(sampledRules, model);
@@ -61,13 +61,13 @@ if (llm.mode === "live" || llm.mode === "record") {
   }
   const say = (g: ReturnType<typeof promotionGate>) => `${g.promote ? "PROMOTE" : "stay in shadow"}${g.reasons.map((r) => `\n  - ${r}`).join("")}`;
   if (gate && hybridGate && strictGate) console.log(`\npromotion gate, model alone: ${say(gate)}\npromotion gate, hybrid: ${say(hybridGate)}\npromotion gate, hybrid strict: ${say(strictGate)}`);
-} else console.log("\nmodel: no key, skipped (set ANDE_LLM_MODE=live to run the promotion gate)");
+} else console.log("\nmodel: no key, skipped (set LLM_MODE=live to run the promotion gate)");
 
 const slim = (x: Benchmark) => Object.fromEntries((Object.keys(SETS) as (keyof typeof SETS)[]).map((k) => [k, {
   triage: { n: x[k].triage.n, accuracy: x[k].triage.accuracy, ci: x[k].triage.ci, modelAsked: x[k].triage.modelAsked, modelAnswered: x[k].triage.modelAnswered, wrongAction: x[k].triage.wrongAction, labels: x[k].triage.labels, confusion: x[k].triage.confusion },
   injection: { n: x[k].injection.n, labels: x[k].injection.labels, missed: x[k].injection.wrongAction, modelAsked: x[k].injection.modelAsked, modelAnswered: x[k].injection.modelAnswered },
 }]));
-writeFileSync(OUT, JSON.stringify({ rules: slim(rules), model: model ? { name: process.env.ANDE_MODEL ?? "claude-sonnet-4-5", at: new Date().toISOString(), ...slim(model) } : previous?.model ?? null, gate: gate ?? previous?.gate ?? null,
-  hybrid: hybrid ? { name: process.env.ANDE_MODEL ?? "claude-sonnet-4-5", at: new Date().toISOString(), ...slim(hybrid) } : previous?.hybrid ?? null, hybridGate: hybridGate ?? previous?.hybridGate ?? null,
-  strict: strict ? { name: process.env.ANDE_MODEL ?? "claude-sonnet-4-5", at: new Date().toISOString(), ...slim(strict) } : previous?.strict ?? null, strictGate: strictGate ?? previous?.strictGate ?? null }) + "\n");
+writeFileSync(OUT, JSON.stringify({ rules: slim(rules), model: model ? { name: process.env.LLM_MODEL ?? RECORDED_MODEL, at: new Date().toISOString(), ...slim(model) } : previous?.model ?? null, gate: gate ?? previous?.gate ?? null,
+  hybrid: hybrid ? { name: process.env.LLM_MODEL ?? RECORDED_MODEL, at: new Date().toISOString(), ...slim(hybrid) } : previous?.hybrid ?? null, hybridGate: hybridGate ?? previous?.hybridGate ?? null,
+  strict: strict ? { name: process.env.LLM_MODEL ?? RECORDED_MODEL, at: new Date().toISOString(), ...slim(strict) } : previous?.strict ?? null, strictGate: strictGate ?? previous?.strictGate ?? null }) + "\n");
 if (failures.length) { console.log(`\nFAILED:\n${failures.map((f) => `  - ${f}`).join("\n")}`); process.exitCode = 1; }

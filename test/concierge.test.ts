@@ -1,4 +1,4 @@
-// End-to-end runs of the concierge, on the memory store and (with ANDE_PSQL) on real Postgres.
+// End-to-end runs of the concierge, on the memory store and (with TDC_PSQL) on real Postgres.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildVenues, COMPANY, user } from "../data/seed.ts";

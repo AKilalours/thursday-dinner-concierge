@@ -5,19 +5,19 @@ import { MemoryStore } from "../src/store/memory.ts";
 import { PgStore, psqlDriver } from "../src/store/pg.ts";
 import type { Store } from "../src/store/store.ts";
 
-/** Stores under test. Postgres joins when ANDE_PSQL holds psql connection flags, e.g. "-h /var/tmp -p 5544 -U postgres". */
+/** Stores under test. Postgres joins when TDC_PSQL holds psql connection flags, e.g. "-h /var/tmp -p 5544 -U postgres". */
 export function storeFactories(): [string, () => Promise<Store>][] {
   const out: [string, () => Promise<Store>][] = [["memory", async () => {
     const s = new MemoryStore();
     await s.init(buildVenues());
     return s;
   }]];
-  const flags = process.env.ANDE_PSQL;
+  const flags = process.env.TDC_PSQL;
   if (flags) {
     const base = flags.split(/\s+/).filter(Boolean);
     let n = 0;
     out.push(["postgres", async () => {
-      const db = `ande_test_${process.pid}_${n++}`;
+      const db = `tdc_test_${process.pid}_${n++}`;
       const run = (a: string[], input?: string) => {
         const r = spawnSync("psql", [...base, "-X", "-q", "-v", "ON_ERROR_STOP=1", ...a], { input, encoding: "utf8" });
         if (r.status !== 0) throw new Error(r.stderr);

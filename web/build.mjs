@@ -1,5 +1,5 @@
 // Bundles the real agent code (not a mock) for the browser playground in docs/, together with every
-// recorded model output in evals/recordings, so the playground replays real Claude answers.
+// recorded model output in evals/recordings, so the playground replays real model answers.
 import { build } from "esbuild";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
