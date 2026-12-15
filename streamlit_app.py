@@ -25,7 +25,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.markdown(
-    f'<div class="tdc-bar"><span>Thursday Dinner Concierge · built for Ande · independent project, fictional data</span>'
+    f'<div class="tdc-bar"><span>Thursday Dinner Concierge · independent project, fictional data</span>'
     f'<span><a href="{PAGES_URL}" target="_blank">Open full screen ↗</a><a href="{REPO_URL}" target="_blank">Code ↗</a></span></div>',
     unsafe_allow_html=True,
 )

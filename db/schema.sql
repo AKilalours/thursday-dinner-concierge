@@ -251,12 +251,12 @@ CREATE TRIGGER audit_no_change BEFORE UPDATE OR DELETE ON audit_log FOR EACH ROW
 -- Two roles. The agent proposes, books and pays (only through the checks above). Approvals come from
 -- the booker-facing app under a different role, so even a fully compromised agent cannot approve.
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ande_agent') THEN CREATE ROLE ande_agent LOGIN; END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ande_approver') THEN CREATE ROLE ande_approver LOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'tdc_agent') THEN CREATE ROLE tdc_agent LOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'tdc_approver') THEN CREATE ROLE tdc_approver LOGIN; END IF;
 END $$;
-GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA public TO ande_agent;
-REVOKE INSERT ON approvals FROM ande_agent;
-GRANT UPDATE (status) ON bookings TO ande_agent;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO ande_agent;
-GRANT SELECT ON proposals, approvals TO ande_approver;
-GRANT INSERT ON approvals TO ande_approver;
+GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA public TO tdc_agent;
+REVOKE INSERT ON approvals FROM tdc_agent;
+GRANT UPDATE (status) ON bookings TO tdc_agent;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO tdc_agent;
+GRANT SELECT ON proposals, approvals TO tdc_approver;
+GRANT INSERT ON approvals TO tdc_approver;

@@ -1,5 +1,5 @@
 // Browser stand-in for node:fs and node:path. Reads come from the recorded model outputs bundled at
-// build time, so the playground replays exactly what Claude answered; writes are no-ops.
+// build time, so the playground replays exactly what the model answered; writes are no-ops.
 // @ts-expect-error virtual module provided by web/build.mjs
 import RECORDINGS from "virtual:recordings";
 const rec = RECORDINGS as Record<string, string>;

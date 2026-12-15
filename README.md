@@ -6,7 +6,7 @@
 <p align="center">
   <a href="https://akilalours.github.io/thursday-dinner-concierge/"><img src="https://img.shields.io/badge/▶_Open_the_live_app-7b1e3a?style=for-the-badge" alt="Open the live app"></a>
   <a href="docs/img/thursday-home-4k.mp4"><img src="https://img.shields.io/badge/▶_57s_video_·_4K-2b1d24?style=for-the-badge" alt="4K video"></a>
-  <a href="https://ande-thursday-dinner-concierge.streamlit.app"><img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit"></a>
+  <a href="https://thursday-dinner-concierge.streamlit.app"><img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit"></a>
 </p>
 <p align="center">
   <a href="https://github.com/AKilalours/thursday-dinner-concierge/actions/workflows/ci.yml"><img src="https://github.com/AKilalours/thursday-dinner-concierge/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
@@ -45,7 +45,7 @@
 | Real | Simulated, and labelled so |
 |---|---|
 | The agent: concierge + sourcing, comparison and coordination subagents, typed tools, policy, memory | **The restaurants** are invented (names, rooms, prices), so no real business is quoted |
-| Claude: live through the project's server, every answer recorded and replayed in CI | **Their email replies** come from a simulator with 7 behaviours, including scams |
+| The LLM: live through the project's server, every answer recorded and replayed in CI | **Their email replies** come from a simulator with 7 behaviours, including scams |
 | Approvals, payee and double-booking rules enforced by **Postgres** (tested on real Postgres) | |
 | Each person's **sign-in, orders and history**, kept across devices (name + PIN) | |
 | **Today's date**, **OpenStreetMap streets**, **photographs** (Unsplash License) | |
@@ -94,7 +94,7 @@ A scheduled job (`npm run monitor`, [workflow](.github/workflows/agent-watch.yml
 
 | Every run | Why |
 |---|---|
-| A rotating slice of the eval scenarios against **live Claude** when the `ANTHROPIC_API_KEY` secret is set (recorded model outputs until then; every run so far has used recordings, and the Monitor page shows which) | Model drift shows up as a failed check or a fallback to rules, never silently. The whole suite is covered every few runs |
+| A rotating slice of the eval scenarios against **the live model** when the `LLM_API_KEY` secret is set (recorded model outputs until then; every run so far has used recordings, and the Monitor page shows which) | Model drift shows up as a failed check or a fallback to rules, never silently. The whole suite is covered every few runs |
 | **500 random worlds no earlier run has seen** (seeds from the clock) | Silent venues, price hikes, injections, double bookings: new adversarial coverage every run, checked against the safety invariants |
 | The **55 real-user sentences** | The requests real people actually type keep working, and the booker is told what was asked |
 
@@ -136,7 +136,7 @@ A green eval suite only matters if it would go red on the bugs you actually have
 
 **3. Classifier benchmark: rules vs the live model vs two hybrids** (`npm run evals:classifiers`). Precision, recall, a confusion matrix and 95% intervals for reply triage and injection detection:
 
-Second live run, claude-sonnet-4-5, every model call answered ([`docs/classifiers.json`](docs/classifiers.json)). Reply-type accuracy with 95% intervals, and injections caught:
+Second live run, every model call answered ([`docs/classifiers.json`](docs/classifiers.json)). Reply-type accuracy with 95% intervals, and injections caught:
 
 | Set | Emails | Rules | Model alone | Hybrid | **Hybrid strict (in production)** |
 |---|---|---|---|---|---|
@@ -176,7 +176,7 @@ The benchmark also found two bugs in emails the simulator itself writes ("we hav
 <tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#partner"><img src="docs/img/partner.png" alt="Venue side"></a><br><b>Venue side</b> · you're the restaurant: answer the agent, win or lose the booking <a href="https://akilalours.github.io/thursday-dinner-concierge/#partner">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#invoice"><img src="docs/img/invoice.png" alt="Invoice"></a><br><b>Invoice</b> · one statement, pre-coded; drag a dinner onto a budget <a href="https://akilalours.github.io/thursday-dinner-concierge/#invoice">open ↗</a></td></tr>
 <tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#home"><img src="docs/img/home.png" alt="Home"></a><br><b>Home</b> · one sentence → booked <a href="https://akilalours.github.io/thursday-dinner-concierge/#home">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#explore"><img src="docs/img/explore.png" alt="Explore"></a><br><b>Explore</b> · real NYC map → shortlist → RFP <a href="https://akilalours.github.io/thursday-dinner-concierge/#explore">open ↗</a></td></tr>
 <tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#chat"><img src="docs/img/chat.png" alt="Chat"></a><br><b>Chat</b> · “move it to Friday” <a href="https://akilalours.github.io/thursday-dinner-concierge/#chat">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#desk"><img src="docs/img/desk.png" alt="Live desk"></a><br><b>Live desk</b> · requests flow, you approve <a href="https://akilalours.github.io/thursday-dinner-concierge/#desk">open ↗</a></td></tr>
-<tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#compare"><img src="docs/img/compare.png" alt="Compare"></a><br><b>Compare</b> · every offer side by side <a href="https://akilalours.github.io/thursday-dinner-concierge/#compare">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#traces"><img src="docs/img/traces.png" alt="Traces"></a><br><b>Traces</b> · every agent step and Claude call <a href="https://akilalours.github.io/thursday-dinner-concierge/#traces">open ↗</a></td></tr>
+<tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#compare"><img src="docs/img/compare.png" alt="Compare"></a><br><b>Compare</b> · every offer side by side <a href="https://akilalours.github.io/thursday-dinner-concierge/#compare">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#traces"><img src="docs/img/traces.png" alt="Traces"></a><br><b>Traces</b> · every agent step and model call <a href="https://akilalours.github.io/thursday-dinner-concierge/#traces">open ↗</a></td></tr>
 <tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#controls"><img src="docs/img/controls.png" alt="Controls"></a><br><b>Controls</b> · attack it; Postgres says no <a href="https://akilalours.github.io/thursday-dinner-concierge/#controls">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#fix"><img src="docs/img/fix.png" alt="Fix lab"></a><br><b>Fix lab</b> · a real failure, fixed, proven <a href="https://akilalours.github.io/thursday-dinner-concierge/#fix">open ↗</a></td></tr>
 </table>
 
@@ -222,7 +222,7 @@ flowchart LR
 | Rule | How |
 |---|---|
 | No booking or payment without every approval | `BEFORE INSERT` triggers |
-| The agent can never approve | separate `ande_approver` role |
+| The agent can never approve | separate `tdc_approver` role |
 | Booking = exactly what was approved | trigger compares venue, room, party, time |
 | Changes need approval, and never leave you with nothing | `amend_booking()` runs cancel + rebook in one transaction |
 | No double booking | `EXCLUDE USING gist` |
@@ -241,11 +241,11 @@ flowchart LR
 | R3 | Table for 4 priced as a private room → escalated as over budget |
 | R4 | "Nov 18 at 7:30pm" parsed as a party of 18 |
 | R5 | An offer carrying injected bank details was triaged as a payment request, losing the offer |
-| R6 | **Found by the first live Claude run:** the extraction prompt didn't name the schema keys, so Claude returned its own field names and every offer silently fell back to rules |
+| R6 | **Found by the first live model run:** the extraction prompt didn't name the schema keys, so the model returned its own field names and every offer silently fell back to rules |
 | R7 | **Found by the LLM judge (1/5):** "japanese dinner" booked a Korean room; cuisine was a nudge, not a requirement. Now it books the cuisine or asks which constraint to relax |
 | R8 | **Found by the LLM judge (4/5):** two vegetarians were sent to the venue but never confirmed to the booker |
 | R9 | A model call that hit its timeout was retried, so a timeout cost twice the budget (an aborted fetch didn't say "timed out") |
-| R10 | **Found on the live site with live Claude:** "somewhere in SoHo" booked Williamsburg. Claude returned "SoHo", venues say "soho", so the match never fired. Now normalized, a named area is a requirement, and the booker is told if nothing there fits |
+| R10 | **Found on the live site with the live model:** "somewhere in SoHo" booked Williamsburg. The model returned "SoHo", venues say "soho", so the match never fired. Now normalized, a named area is a requirement, and the booker is told if nothing there fits |
 | R11 | **Found by the ranking eval:** memory made the first pick slightly worse than no memory (54% vs 55%). A $2,180 quote for a 16-seat room was applied to the same venue's 8-seat room, dropping a venue that would confirm, and memory only kept bad news. Quotes now belong to their room, and offers made as asked count for a venue |
 | R12 | **Found by the first real user:** "dinner for 2 next Friday, somewhere private" emailed nobody and said "I contacted 0 venues". Every private room's minimum spend split over 2 guests broke the $250 cap. Now it shortlists quiet tables and tells the booker why, with the number ("about $721 a head for 2"); the booker still approves |
 | R13 | **Found testing as a real user:** "lunch with a client tomorrow, 3 people" (27 h ahead) emailed 8 venues then escalated: notice was measured when venues replied, not when the booker asked |
@@ -269,25 +269,25 @@ flowchart LR
 <details>
 <summary><b>Live model</b></summary>
 
-- Claude (`claude-sonnet-4-5`) parses requests, extracts offers from venue email and judges proposal messages. Every output is recorded under `evals/recordings/` and replayed in CI and on the live site, so anyone sees exactly what Claude answered, with no key.
-- First full live run: 45/45 scenarios, Claude decided 45/45 request parses and 117/117 offer extractions. The judge scored every proposal message 5/5 except two (4/5 and 1/5); both were real bugs (R7, R8), now fixed and graded deterministically.
-- Put your key in `.env` once (`ANTHROPIC_API_KEY=...`); `npm run llm:check` verifies it, `npm run evals:live` re-measures and rebuilds the site.
+- A hosted LLM parses requests, extracts offers from venue email and judges proposal messages. Every output is recorded under `evals/recordings/` and replayed in CI and on the live site, so anyone sees exactly what the model answered, with no key.
+- First full live run: 45/45 scenarios, the model decided 45/45 request parses and 117/117 offer extractions. The judge scored every proposal message 5/5 except two (4/5 and 1/5); both were real bugs (R7, R8), now fixed and graded deterministically.
+- Put your key in `.env` once (`LLM_API_KEY=...`); `npm run llm:check` verifies it, `npm run evals:live` re-measures and rebuilds the site.
 - The LLM judge is calibrated with `node evals/calibrate.ts --export` plus human labels.
 </details>
 
 <details>
-<summary><b>Live mode: real Claude and real email</b></summary>
+<summary><b>Live mode: the real model and real email</b></summary>
 
-The page works with no server: it replays answers Claude really gave and uses your mail app for email. Deploy the small server in `server/` and the same page calls Claude live and sends real confirmation emails with a calendar invite.
+The page works with no server: it replays answers the model really gave and uses your mail app for email. Deploy the small server in `server/` and the same page calls the model live and sends real confirmation emails with a calendar invite.
 
 ```bash
 npx wrangler login                               # free Cloudflare account
-npx wrangler secret put ANTHROPIC_API_KEY --config server/wrangler.toml
+npx wrangler secret put LLM_API_KEY --config server/wrangler.toml
 npx wrangler secret put RESEND_API_KEY --config server/wrangler.toml   # free resend.com account
 npm run server:deploy                            # prints https://thursday-dinner-api.<you>.workers.dev
 ```
 
-Put that URL in `docs/config.js` (`window.TDC_API = "https://…workers.dev";`) and push. Claude then answers live on the site.
+Put that URL in `docs/config.js` (`window.TDC_API = "https://…workers.dev";`) and push. The model then answers live on the site.
 The server only accepts the agent's own tasks, caps tokens, rate-limits per visitor, and builds emails from booking fields only, so it is not an open model proxy or a spam relay (`test/worker.test.ts`). If a live call fails, the page falls back to the recording and says so.
 </details>
 
@@ -297,7 +297,7 @@ The server only accepts the agent's own tasks, caps tokens, rate-limits per visi
 ```bash
 npm run demo -- --ask "private dinner for 20 with Globex next Friday"   # you approve
 npm test                                       # unit + contract + end to end
-ANDE_PSQL="-h localhost -U postgres" npm test  # also on real Postgres
+TDC_PSQL="-h localhost -U postgres" npm test  # also on real Postgres
 npm run evals && npm run fuzz
 npm run llm:check                              # one real model call: is the key working?
 npm run build:web                              # rebuild the live playground in docs/

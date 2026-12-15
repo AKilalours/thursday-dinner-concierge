@@ -29,7 +29,12 @@ class Off implements LLM {
   async complete(): Promise<Completion> { throw new ModelOff("no model configured"); }
 }
 
-export class AnthropicLLM implements LLM {
+/** The model the committed recordings were made with. Replay finds a recording by this name, so it changes only
+ * together with a fresh `npm run evals:live`. Set LLM_MODEL to call a different model live. */
+export const RECORDED_MODEL = "claude-sonnet-4-5";
+
+/** The hosted model API (one adapter; the rest of the code only sees the LLM interface). */
+export class HostedLLM implements LLM {
   readonly mode: "live" | "record";
   private model: string;
   private apiKey: string;
@@ -95,12 +100,12 @@ export class LiveThenReplay implements LLM {
 }
 
 export function llmFromEnv(env = process.env): LLM {
-  const model = env.ANDE_MODEL ?? "claude-sonnet-4-5";
-  const mode = env.ANDE_LLM_MODE ?? (env.ANTHROPIC_API_KEY ? "live" : "replay");
+  const model = env.LLM_MODEL ?? RECORDED_MODEL;
+  const mode = env.LLM_MODE ?? (env.LLM_API_KEY ? "live" : "replay");
   if (mode === "off") return new Off();
   if (mode === "replay") return new ReplayLLM(model);
-  if (!env.ANTHROPIC_API_KEY) throw new Error(`ANDE_LLM_MODE=${mode} needs ANTHROPIC_API_KEY`);
-  return new AnthropicLLM(env.ANTHROPIC_API_KEY, model, mode === "record" ? "record" : "live");
+  if (!env.LLM_API_KEY) throw new Error(`LLM_MODE=${mode} needs LLM_API_KEY`);
+  return new HostedLLM(env.LLM_API_KEY, model, mode === "record" ? "record" : "live");
 }
 
 export const offline: LLM = new Off();

@@ -5,7 +5,7 @@ import type { LLM } from "../src/llm/client.ts";
 // @ts-expect-error plain JS module deployed as a Cloudflare Worker
 import worker from "../server/worker.js";
 
-const env = { ANTHROPIC_API_KEY: "k", RESEND_API_KEY: "r" };
+const env = { LLM_API_KEY: "k", LLM_MODEL: "test-model", RESEND_API_KEY: "r" };
 const post = (path: string, body: unknown, ip = "1.1.1.1") => worker.fetch(new Request(`https://w.test${path}`, { method: "POST", body: JSON.stringify(body), headers: { origin: "https://akilalours.github.io", "cf-connecting-ip": ip } }), env);
 function mockFetch(handler: (url: string, init: RequestInit) => unknown) {
   const real = globalThis.fetch; const calls: { url: string; body: any }[] = [];
@@ -16,12 +16,12 @@ const booking = { venue: "Casa Verbena", room: "Wine Cellar", neighborhood: "Tri
 
 describe("server: live model and real email", () => {
   it("reports which features are configured", async () => {
-    const r = await worker.fetch(new Request("https://w.test/health"), { ANTHROPIC_API_KEY: "k" });
-    assert.deepEqual(await r.json(), { llm: true, email: false, sync: false, model: "claude-sonnet-4-5" });
+    const r = await worker.fetch(new Request("https://w.test/health"), { LLM_API_KEY: "k", LLM_MODEL: "test-model" });
+    assert.deepEqual(await r.json(), { llm: true, email: false, sync: false, model: "test-model" });
   });
   it("only forwards the agent's own tasks, and caps tokens", async () => {
     assert.equal((await post("/llm", { task: "write_me_a_poem", system: "s", user: "u" })).status, 400);
-    const m = mockFetch(() => ({ content: [{ type: "text", text: '{"x":1}' }], usage: { input_tokens: 3, output_tokens: 2 }, model: "claude-sonnet-4-5" }));
+    const m = mockFetch(() => ({ content: [{ type: "text", text: '{"x":1}' }], usage: { input_tokens: 3, output_tokens: 2 }, model: "test-model" }));
     try {
       const r = await post("/llm", { task: "parse_request", system: "s", user: "u", maxTokens: 99999 }, "2.2.2.2");
       assert.equal(r.status, 200); assert.equal((await r.json()).text, '{"x":1}');

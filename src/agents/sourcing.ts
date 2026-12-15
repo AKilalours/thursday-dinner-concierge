@@ -23,7 +23,7 @@ export const ADJACENT: Record<string, string[]> = {
 
 export async function source(ctx: Ctx, req: BookingRequest, exclude: Set<string>): Promise<Candidate[]> {
   const day = weekday(req.date!);
-  // Regression R10 (found on the live site with live Claude): the model returns "SoHo", venues say "soho", so the
+  // Regression R10 (found on the live site with the live model): the model returns "SoHo", venues say "soho", so the
   // comparison never matched and "somewhere in SoHo" booked Williamsburg. Normalize before comparing.
   const where = (req.neighborhood === "office" ? ctx.company.officeNeighborhood : req.neighborhood)?.toLowerCase().trim() || null;
   const hosted = (await ctx.store.recall(ctx.company.id, ctx.actor.id))

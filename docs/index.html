@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f1e8;--paper:#fffdf8;--ink:#2b1d17;--dim:#8c7c6f;--line:#eadfce;--wine:#7b1e3a;--wine2:#4a0f24;--brass:#b8862b;--gold:#e2b45a;--sage:#3f7d5a;--rose:#c2455d;--night:#1a1322;--night2:#251b31;--claude:#d97757}
+:root{--bg:#f6f1e8;--paper:#fffdf8;--ink:#2b1d17;--dim:#8c7c6f;--line:#eadfce;--wine:#7b1e3a;--wine2:#4a0f24;--brass:#b8862b;--gold:#e2b45a;--sage:#3f7d5a;--rose:#c2455d;--night:#1a1322;--night2:#251b31;--ai:#d97757}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
 button{font:inherit;cursor:pointer;color:inherit}
 header{position:sticky;top:0;z-index:5;background:#f6f1e8ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -104,7 +104,7 @@ pre{white-space:pre-wrap;margin:4px 0;font:13px/1.55 Inter,system-ui;color:#3d2c
 /* evals */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;perspective:800px}
 .tile{border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font:700 11px JetBrains Mono,monospace;color:var(--dim);background:var(--paper);transition:transform .5s,background .3s;cursor:pointer}
-.tile.run{border-color:var(--wine);color:var(--wine);transform:rotateX(180deg)}.tile.pass{background:#e3f0e7;border-color:#bfdcc8;color:var(--sage)}.tile.fail{background:#f8e1e5;border-color:var(--rose);color:var(--rose)}.tile.ai{box-shadow:inset 0 -3px 0 var(--claude)}
+.tile.run{border-color:var(--wine);color:var(--wine);transform:rotateX(180deg)}.tile.pass{background:#e3f0e7;border-color:#bfdcc8;color:var(--sage)}.tile.fail{background:#f8e1e5;border-color:var(--rose);color:var(--rose)}.tile.ai{box-shadow:inset 0 -3px 0 var(--ai)}
 .field{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-top:10px}.field i{aspect-ratio:1;border-radius:50%;background:#efe6d8;transition:.2s}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:8px;font-weight:700}
 /* memory */
@@ -514,7 +514,7 @@ pre.json{font:11px/1.5 JetBrains Mono,monospace;background:#1f1519;color:#f3e9de
     <div class="kpi" style="--c:var(--brass)"><div class="k">Saved</div><b id="kSave">$0</b></div>
     <div class="kpi" style="--c:var(--rose)"><div class="k">Injections</div><b id="kInj">0</b></div>
     <div class="kpi" style="--c:#5b6b8c"><div class="k">Emails</div><b id="kMail">0</b></div>
-    <div class="kpi" style="--c:var(--claude)"><div class="k">AI calls</div><b id="kAI">0</b></div>
+    <div class="kpi" style="--c:var(--ai)"><div class="k">AI calls</div><b id="kAI">0</b></div>
   </div>
   <div class="board" id="board"></div>
   <div class="ddrawer" id="dDrawer"><button class="xclose" id="dClose">×</button>
@@ -761,7 +761,7 @@ pre.json{font:11px/1.5 JetBrains Mono,monospace;background:#1f1519;color:#f3e9de
 </main>
 <div class="cap2" id="caption"><span id="capN"></span><b id="capT"></b></div>
 <script src="./config.js"></script>
-<script type="module" src="./app.js?v=fdd7d906a7"></script>
+<script type="module" src="./app.js?v=20a2d2d32c"></script>
 <div id="kbar"><div class="kbox"><input id="kIn" placeholder="dinner for 12 with Acme next Thursday, somewhere private" autocomplete="off"><div id="kList"></div><div class="kfoot"><span>↑↓ to move</span><span>↵ to run</span><span>esc to close</span></div></div></div>
 <div id="toasts"></div>
 </body>

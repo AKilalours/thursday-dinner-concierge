@@ -26,7 +26,7 @@ for (const it of items) {
   const v = await judgeMessage(llm, it.request, it.message);
   if (v) pairs.push([it.human_score, v.score]);
 }
-if (!pairs.length) { console.log(`no judge outputs (model mode ${llm.mode}); run with ANTHROPIC_API_KEY set`); process.exit(0); }
+if (!pairs.length) { console.log(`no judge outputs (model mode ${llm.mode}); run with LLM_API_KEY set`); process.exit(0); }
 const exact = pairs.filter(([h, j]) => h === j).length / pairs.length;
 const within1 = pairs.filter(([h, j]) => Math.abs(h - j) <= 1).length / pairs.length;
 // Quadratic-weighted Cohen's kappa on the 1-5 scale.

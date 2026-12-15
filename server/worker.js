@@ -1,9 +1,9 @@
 // Thursday Dinner Concierge: the small server behind the live site.
-//   POST /llm    one model call for the agent (Claude), key kept server-side
+//   POST /llm    one model call for the agent, key kept server-side
 //   POST /email  a real booking confirmation with a calendar invite, sent through Resend
 //   POST /history/load, /history/save  a person's saved dinners, kept by name + 4-digit PIN so they follow them to any device
 //   GET  /health which features are configured
-// Secrets (never in the repo): ANTHROPIC_API_KEY, RESEND_API_KEY. Optional vars: MODEL, MAIL_FROM, ALLOWED_ORIGINS.
+// Secrets (never in the repo): LLM_API_KEY, RESEND_API_KEY. Vars: LLM_MODEL (wrangler.toml); optional MAIL_FROM, ALLOWED_ORIGINS.
 // Optional KV binding HISTORY turns on saved history across devices (see wrangler.toml).
 // It is deliberately narrow: only the agent's own tasks, capped tokens, capped emails, booking fields only (no free-form HTML),
 // so it can't be used as a general model proxy or a spam relay.
@@ -20,7 +20,7 @@ function limited(kind, ip) {
   return ++h.n > max;
 }
 function cors(origin, env) {
-  const allowed = (env.ALLOWED_ORIGINS ?? "https://akilalours.github.io,https://ande-thursday-dinner-concierge.streamlit.app,null").split(",").map((s) => s.trim());
+  const allowed = (env.ALLOWED_ORIGINS ?? "https://akilalours.github.io,https://thursday-dinner-concierge.streamlit.app,null").split(",").map((s) => s.trim());
   return { "access-control-allow-origin": allowed.includes(origin) ? origin : allowed[0], "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "content-type", vary: "origin" };
 }
 async function sha(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
@@ -49,17 +49,17 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), origin = req.headers.get("origin") ?? "", h = cors(origin, env), ip = req.headers.get("cf-connecting-ip") ?? "?";
     if (req.method === "OPTIONS") return new Response(null, { headers: h });
-    if (url.pathname === "/health") return json({ llm: !!env.ANTHROPIC_API_KEY, email: !!env.RESEND_API_KEY, sync: !!env.HISTORY, model: env.MODEL ?? "claude-sonnet-4-5" }, 200, h);
+    if (url.pathname === "/health") return json({ llm: !!(env.LLM_API_KEY && env.LLM_MODEL), email: !!env.RESEND_API_KEY, sync: !!env.HISTORY, model: env.LLM_MODEL ?? null }, 200, h);
     if (req.method !== "POST") return json({ error: "not found" }, 404, h);
     let b; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400, h); }
 
     if (url.pathname === "/llm") {
-      if (!env.ANTHROPIC_API_KEY) return json({ error: "llm not configured" }, 503, h);
+      if (!env.LLM_API_KEY || !env.LLM_MODEL) return json({ error: "llm not configured" }, 503, h);
       if (limited("llm", ip)) return json({ error: "slow down" }, 429, h);
       if (!TASKS.test(b.task ?? "") || typeof b.system !== "string" || typeof b.user !== "string" || b.system.length > 6000 || b.user.length > 6000) return json({ error: "task not allowed" }, 400, h);
       const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
-        headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: env.MODEL ?? "claude-sonnet-4-5", max_tokens: Math.min(Number(b.maxTokens) || 800, 800), temperature: 0, system: b.system, messages: [{ role: "user", content: b.user }] }) });
+        headers: { "x-api-key": env.LLM_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: env.LLM_MODEL, max_tokens: Math.min(Number(b.maxTokens) || 800, 800), temperature: 0, system: b.system, messages: [{ role: "user", content: b.user }] }) });
       if (!r.ok) return json({ error: `model HTTP ${r.status}` }, 502, h);
       const d = await r.json();
       return json({ text: d.content.filter((c) => c.type === "text").map((c) => c.text).join(""), inputTokens: d.usage?.input_tokens ?? 0, outputTokens: d.usage?.output_tokens ?? 0, model: d.model }, 200, h);

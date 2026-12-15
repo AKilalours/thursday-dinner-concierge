@@ -24,8 +24,8 @@ jobs:
         id: watch
         continue-on-error: true
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANDE_LLM_MODE: ${{ secrets.ANTHROPIC_API_KEY != '' && 'live' || 'replay' }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODE: ${{ secrets.LLM_API_KEY != '' && 'live' || 'replay' }}
         run: node evals/monitor.ts
       - name: Commit the results
         run: |

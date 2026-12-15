@@ -52,7 +52,7 @@ export function extractRules(body: string, venue: Venue, messageId: string, toda
 
 const ModelOffer = Offer.omit({ venueId: true, sourceMessageId: true }).extend({ roomName: z.string().nullable() });
 
-/** The exact keys the model must return. Regression R6: without them Claude invented its own field names
+/** The exact keys the model must return. Regression R6: without them the model invented its own field names
  * ("minimumSpend", "availableRooms"), validation rejected every answer, and extraction silently fell back to rules. */
 export const OFFER_KEYS = Object.keys(ModelOffer.shape);
 
