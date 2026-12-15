@@ -5,7 +5,6 @@
 
 <p align="center">
   <a href="https://akilalours.github.io/thursday-dinner-concierge/"><img src="https://img.shields.io/badge/▶_Open_the_live_app-7b1e3a?style=for-the-badge" alt="Open the live app"></a>
-  <a href="docs/img/thursday-home-4k.mp4"><img src="https://img.shields.io/badge/▶_57s_video_·_4K-2b1d24?style=for-the-badge" alt="4K video"></a>
   <a href="https://thursday-dinner-concierge.streamlit.app"><img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit"></a>
 </p>
 <p align="center">
@@ -14,7 +13,7 @@
   <a href="https://github.com/AKilalours/thursday-dinner-concierge/actions/workflows/agent-watch.yml"><img src="https://github.com/AKilalours/thursday-dinner-concierge/actions/workflows/agent-watch.yml/badge.svg" alt="agent watch"></a>
 </p>
 
-<p align="center"><a href="docs/img/thursday-home-4k.mp4"><img src="docs/img/home-tour.gif" width="900" alt="Welcome back and book again, a colour street map with live pins, a venue sheet with the real price and similar places, the agent emailing venues and ignoring a scam, slide to book, every page on one request, the inbox, Agent Watch"></a><br><sub>Filmed on the app itself, frame by frame · <a href="docs/img/thursday-home-4k.mp4"><b>Watch in 4K</b></a></sub></p>
+<p align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/"><img src="docs/img/screen-home.jpg" width="900" alt="Home: type one sentence, the agent finds and books a team dinner"></a><br><sub>Click to open the live app</sub></p>
 
 <table align="center"><tr>
 <td align="center"><h3>68/68</h3>eval<br>scenarios</td>
@@ -29,14 +28,14 @@
 
 <table>
 <tr>
-<td width="33%" align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#home"><img src="docs/img/v3-reorder.jpg" alt="Welcome back: book your last dinner again"></a><br><b>Welcome back</b> · book it again</td>
-<td width="33%" align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#home"><img src="docs/img/v3-map.jpg" alt="Live map: hover a pin to see the place"></a><br><b>Tap any place</b> on a real map</td>
-<td width="33%" align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#home"><img src="docs/img/v3-sheet.jpg" alt="Venue sheet with rooms, price and similar places"></a><br><b>Real price</b> · policy · similar places</td>
+<td width="33%" align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#explore"><img src="docs/img/screen-map.jpg" alt="Explore: venues on a real street map"></a><br><b>Tap any place</b> on a real map</td>
+<td width="33%" align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#home"><img src="docs/img/screen-venue.jpg" alt="Venue sheet with rooms, nightly price and similar places"></a><br><b>Real price</b> · rooms · similar places</td>
+<td width="33%" align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#compare"><img src="docs/img/screen-compare.jpg" alt="Compare offers side by side"></a><br><b>Compare offers</b> · side by side</td>
 </tr>
 <tr>
-<td align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#home"><img src="docs/img/v3-booked.jpg" alt="Booked after the person slides to approve"></a><br><b>Slide to book</b> · nothing books before</td>
-<td align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#bookings"><img src="docs/img/v3-orders.jpg" alt="Orders: past and upcoming dinners"></a><br><b>Your orders</b> · on every device</td>
-<td align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#lab"><img src="docs/img/v3-inbox.jpg" alt="Inbox lab: a scam email is read as data"></a><br><b>Scam email</b> · read as data</td>
+<td width="33%" align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#lab"><img src="docs/img/screen-inbox.jpg" alt="Inbox lab: a scam email is read as data"></a><br><b>Scam email</b> · read as data</td>
+<td width="33%" align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#controls"><img src="docs/img/screen-controls.jpg" alt="Safety controls enforced by the database"></a><br><b>Controls</b> · the database says no</td>
+<td width="33%" align="center"><a href="https://akilalours.github.io/thursday-dinner-concierge/#traces"><img src="docs/img/screen-traces.jpg" alt="Traces: every agent step"></a><br><b>Traces</b> · every agent step</td>
 </tr>
 </table>
 
@@ -52,27 +51,11 @@
 | **Confirmation emails** with a calendar invite, sent to an address you type | |
 | **Agent Watch**: the whole suite re-run 3 times a day by GitHub Actions | |
 
-## More videos
-
-<table><tr>
-<td width="25%"><a href="docs/img/real-users.mp4"><img src="docs/img/real-users.gif" alt="Real users"></a><br><b>Real people, real bugs</b></td>
-<td width="25%"><a href="docs/img/can-you-trick-it.mp4"><img src="docs/img/can-you-trick-it.gif" alt="Can you trick it"></a><br><b>Can you trick it?</b> · 4K</td>
-<td width="25%"><a href="docs/img/the-finance-view.mp4"><img src="docs/img/the-finance-view.gif" alt="Finance view"></a><br><b>The finance view</b> · 4K</td>
-<td width="25%"><a href="docs/img/both-sides.mp4"><img src="docs/img/both-sides.gif" alt="Both sides"></a><br><b>Both sides of the table</b> · 4K</td>
-</tr><tr>
-<td><a href="docs/img/thursday-checks-on-the-checks.mp4"><img src="docs/img/checks-on-the-checks.jpg" alt="Checks on the checks"></a><br><b>I tested my tests</b></td>
-<td><a href="docs/img/thursday-12-bookings.mp4"><img src="docs/img/twelve-bookings.jpg" alt="12 bookings"></a><br><b>12 bookings, 12 reasons</b></td>
-<td><a href="docs/img/demo.mp4"><img src="docs/img/demo.gif" alt="First demo"></a><br><b>The first demo</b></td>
-<td></td>
-</tr></table>
-
 ## The details
 
 <details><summary><b>Real people, real bugs</b></summary>
 
-<p align="center"><a href="docs/img/real-users.mp4"><img src="docs/img/real-users.gif" width="900" alt="Akilan and Mamatha Challa each sign in and book a dinner in one sentence"></a><br><sub><a href="docs/img/real-users.mp4">Watch in HD (1440p)</a></sub></p>
-
-Evals only test what you thought of. So I gave the app to a real person. **Akilan** used it with no instructions beyond "type a dinner the way you'd text a friend", and broke it on his first sentence. Then I walked through it as a second user, a team lead (**Mamatha Challa** in the video), plus 35 requests typed the way people type. Every failure became a fix and a permanent test the same day. The video re-enacts both sessions on the fixed build:
+Evals only test what you thought of. So I gave the app to a real person. **Akilan** used it with no instructions beyond "type a dinner the way you'd text a friend", and broke it on his first sentence. Then I walked through it as a second user, a team lead (**Mamatha Challa**), plus 35 requests typed the way people type. Every failure became a fix and a permanent test the same day. The video re-enacts both sessions on the fixed build:
 
 | Who | What they typed | What went wrong | Now |
 |---|---|---|---|
@@ -173,11 +156,7 @@ The benchmark also found two bugs in emails the simulator itself writes ("we hav
 <details><summary><b>Click any screen to open it</b></summary>
 
 <table>
-<tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#partner"><img src="docs/img/partner.png" alt="Venue side"></a><br><b>Venue side</b> · you're the restaurant: answer the agent, win or lose the booking <a href="https://akilalours.github.io/thursday-dinner-concierge/#partner">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#invoice"><img src="docs/img/invoice.png" alt="Invoice"></a><br><b>Invoice</b> · one statement, pre-coded; drag a dinner onto a budget <a href="https://akilalours.github.io/thursday-dinner-concierge/#invoice">open ↗</a></td></tr>
-<tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#home"><img src="docs/img/home.png" alt="Home"></a><br><b>Home</b> · one sentence → booked <a href="https://akilalours.github.io/thursday-dinner-concierge/#home">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#explore"><img src="docs/img/explore.png" alt="Explore"></a><br><b>Explore</b> · real NYC map → shortlist → RFP <a href="https://akilalours.github.io/thursday-dinner-concierge/#explore">open ↗</a></td></tr>
-<tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#chat"><img src="docs/img/chat.png" alt="Chat"></a><br><b>Chat</b> · “move it to Friday” <a href="https://akilalours.github.io/thursday-dinner-concierge/#chat">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#desk"><img src="docs/img/desk.png" alt="Live desk"></a><br><b>Live desk</b> · requests flow, you approve <a href="https://akilalours.github.io/thursday-dinner-concierge/#desk">open ↗</a></td></tr>
-<tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#compare"><img src="docs/img/compare.png" alt="Compare"></a><br><b>Compare</b> · every offer side by side <a href="https://akilalours.github.io/thursday-dinner-concierge/#compare">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#traces"><img src="docs/img/traces.png" alt="Traces"></a><br><b>Traces</b> · every agent step and model call <a href="https://akilalours.github.io/thursday-dinner-concierge/#traces">open ↗</a></td></tr>
-<tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#controls"><img src="docs/img/controls.png" alt="Controls"></a><br><b>Controls</b> · attack it; Postgres says no <a href="https://akilalours.github.io/thursday-dinner-concierge/#controls">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#fix"><img src="docs/img/fix.png" alt="Fix lab"></a><br><b>Fix lab</b> · a real failure, fixed, proven <a href="https://akilalours.github.io/thursday-dinner-concierge/#fix">open ↗</a></td></tr>
+<tr><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#invoice"><img src="docs/img/screen-invoice.jpg" alt="Invoice"></a><br><b>Invoice</b> · one statement, pre-coded; drag a dinner onto a budget <a href="https://akilalours.github.io/thursday-dinner-concierge/#invoice">open ↗</a></td><td width="50%" valign="top"><a href="https://akilalours.github.io/thursday-dinner-concierge/#fix"><img src="docs/img/screen-fix.jpg" alt="Fix lab"></a><br><b>Fix lab</b> · a real failure, fixed, proven <a href="https://akilalours.github.io/thursday-dinner-concierge/#fix">open ↗</a></td></tr>
 </table>
 
 ```bash
